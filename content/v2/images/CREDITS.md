@@ -1,0 +1,27 @@
+# Module image credits
+
+Each Version 2 module has one photograph, prepared as two crops: a 4:3 thumbnail (640 × 480) for the module list and a 16:9 image (1600 × 900) for the module's page. The crops were made from the high-resolution file offered by each photograph's own page on Burst, Shopify's free stock photo library, downloaded on 12 December 2026.
+
+**Licence.** Every photograph below is offered under the licence its Burst page names, "Burst Some Rights Reserved" (<https://www.shopify.com/stock-photos/licenses/shopify-some-rights-reserved>, read on 12 December 2026). It allows downloading, copying, modifying and displaying the photograph for commercial and non-commercial purposes at no charge. Attribution is not required but is encouraged, so each module's page shows the photographer's name under the image. The licence does not allow selling the photographs, compiling them into a competing photo service, or claiming authorship of them. The Burst terms of service (<https://www.shopify.com/stock-photos/legal/terms>) add that a photograph showing an identifiable person must not be used in a way that could embarrass them or damage their reputation, and that using a photograph must not imply endorsement by its author or by Shopify. The licence covers the photographs themselves, not any trade marks or third-party screens that appear in them.
+
+| Module | Subject | Photographer | Source page | Licence | Files |
+|---|---|---|---|---|---|
+| 1 · Run a website and make your first change | Developer viewing a code editor on a monitor with a website open on the laptop below | Sarah Pflug | <https://www.shopify.com/stock-photos/photos/developer-reviewing-javascript> | Burst Some Rights Reserved | `module-01-thumb.webp`, `module-01-cover.webp` |
+| 2 · Turn a brief into a website plan | Overhead view of hand-drawn page wireframes with arrows, glasses, sticky note and coffee | Sarah Pflug | <https://www.shopify.com/stock-photos/photos/designers-desk-with-coffee-and-wireframes> | Burst Some Rights Reserved | `module-02-thumb.webp`, `module-02-cover.webp` |
+| 3 · Turn a section plan into a design direction | Designer comparing two sheets of layout sketches beside a laptop | Sarah Pflug | <https://www.shopify.com/stock-photos/photos/female-designer-reviewing-web-wireframes> | Burst Some Rights Reserved | `module-03-thumb.webp`, `module-03-cover.webp` |
+| 4 · Prepare the project and write the build prompt | Woman reading from a laptop while writing notes | Laura BC | <https://www.shopify.com/stock-photos/photos/person-sits-in-front-of-a-laptop-and-takes-notes> | Burst Some Rights Reserved | `module-04-thumb.webp`, `module-04-cover.webp` |
+| 5 · Build, inspect and refine one section | Hand pointing at one part of a web page on a laptop | Matthew Henry | <https://www.shopify.com/stock-photos/photos/man-pointing-at-laptop-screen-analytics> | Burst Some Rights Reserved | `module-05-thumb.webp`, `module-05-cover.webp` |
+| 6 · Build a coherent homepage | Homepage hero on a laptop screen | Shopify Partners | <https://www.shopify.com/stock-photos/photos/black-friday-online-store> | Burst Some Rights Reserved | `module-06-thumb.webp`, `module-06-cover.webp` |
+| 7 · Build supporting pages and test a visitor journey | Designer marking up a row of page wireframes on a wall | Sarah Pflug | <https://www.shopify.com/stock-photos/photos/making-changes-to-mobile-app-wireframes> | Burst Some Rights Reserved | `module-07-thumb.webp`, `module-07-cover.webp` |
+| 8 · Build interactive features and handle data | Hands typing at a laptop showing a verification-code form | Sarah Pflug | <https://www.shopify.com/stock-photos/photos/two-factor-authentication-verification-code> | Burst Some Rights Reserved | `module-08-thumb.webp`, `module-08-cover.webp` |
+| 9 · Test the website, diagnose issues and verify fixes | Person holding a phone over an open laptop | Therese Reyes (shown on the page as THERESE REYES) | <https://www.shopify.com/stock-photos/photos/person-holds-cell-phone-with-both-hands-over-a-laptop> | Burst Some Rights Reserved | `module-09-thumb.webp`, `module-09-cover.webp` |
+| 10 · Prepare for staging and handover | Laptop, open notebook and printed charts at a meeting table | Matthew Henry | <https://www.shopify.com/stock-photos/photos/taking-notes-and-working-on-laptop> | Burst Some Rights Reserved | `module-10-thumb.webp`, `module-10-cover.webp` |
+| 11 · Complete an independent change request | Man working alone at a laptop showing a web page, over the shoulder | Thom Bradley | <https://www.shopify.com/stock-photos/photos/over-shoulder-man-typing-on-laptop> | Burst Some Rights Reserved | `module-11-thumb.webp`, `module-11-cover.webp` |
+
+## Replacing an image
+
+1. Confirm on the photograph's own source page that it may be used here, and download it from that page.
+2. Save two crops in this folder: a 4:3 thumbnail at least 480px wide and a 16:9 image at least 1200px wide (WebP, JPEG or PNG). Keep the subject clear in both: the thumbnail is shown as small as 96px wide.
+3. In `../curriculum.json`, set the module's `image`: the two file names, `alt` (what the photograph shows), `credit`, `source` (the page it came from) and `licence`.
+4. Update the table above. If the licence requires attribution, the `credit` line under the image on the module's page provides it.
+5. Run `npm run generate`. It stops if a file is missing, too small or not an image.

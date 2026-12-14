@@ -14,6 +14,15 @@ Clinic Genie Vibe Coding Intern Platform: a learning platform where design and v
 | `src/` | The Next.js app | |
 | `scripts/build-design-system.ts` | Turns `design-system/` into `src/styles/generated/` (runs before `dev` and `build`) | |
 
+## Version 2: modules, records and admins
+
+The learner journey is the Version 2 course: 11 modules of four lessons, self-paced, from `content/v2/` (see its README for how to edit lessons). Navigation is Home, Modules and My work.
+
+- **One record per module.** Each module has one practical record, built up across its lessons. It saves as the learner types, as a private draft. In the module's last lesson the learner selects Submit answers once; the answers and the module's completion are stored together and the next module opens straight away. There is no approval queue.
+- **Storage.** Records are kept per learner, curriculum version (`v2`) and module: in `genie_module_records` (migration `002`) with a database, or `.data/records/` without one. A submission cannot be changed afterwards, and a draft save that arrives late changes nothing.
+- **Admins.** An admin sees an Interns item: each intern's progress, last activity and completed lessons, and their submitted questions and answers with the submission date. Admins never see drafts. Make one with `npm run create-intern -- --email <email> --name "<name>" --admin`, or add `--admin` (or `--remove-admin`) for an existing account. Locally, `GENIE_LAB_DEV_ROLE=admin` makes the development sign-in an admin and `GENIE_LAB_DEV_ID` names it.
+- **Version 1.** The 10-day programme, its lessons, evidence, review decisions, share links and Toolkit are unchanged and stay at their addresses. A learner who has Version 1 work finds it under My work, "Version 1 archive"; an admin sees it on that intern's page as "Version 1 history". Version 1 progress is not counted towards Version 2, because no Version 1 lesson produced the same record as a Version 2 module.
+
 ## Student accounts and Neon
 
 With `DATABASE_URL` set, students sign in with an email and password (Better Auth) and everything they do is saved in Neon against their account: lesson progress and completion, ticked steps, submissions with every version, recorded review decisions, share links, knowledge check answers, settings and evidence files. Signing in again on any computer brings it all back. There is no public sign-up; supervisors create accounts.

@@ -5,16 +5,20 @@ import { initials } from "@/lib/platform/auth";
 describe("main navigation state", () => {
   it("marks the page itself as the current page", () => {
     expect(navCurrent("/home", "/home", "/home")).toBe("page");
-    expect(navCurrent("/toolkit", "/toolkit/prompts", "/toolkit/prompts")).toBe("page");
+    expect(navCurrent("/modules", "/modules", "/modules")).toBe("page");
   });
   it("marks the owning section on pages inside it", () => {
-    expect(navCurrent("/syllabus", "/syllabus", "/day/3")).toBe("true");
+    expect(navCurrent("/modules", "/modules", "/modules/3")).toBe("true");
     expect(navCurrent("/work", "/work", "/work/2-4")).toBe("true");
-    expect(navCurrent("/toolkit", "/toolkit/prompts", "/toolkit/glossary")).toBe("true");
+    expect(navCurrent("/admin", "/admin", "/admin/interns/abc")).toBe("true");
   });
-  it("marks nothing on pages outside the four sections", () => {
+  it("marks My work on Version 1 archive pages", () => {
+    for (const p of ["/syllabus", "/day/3", "/toolkit/glossary", "/work/v1"]) expect(navCurrent("/work", "/work", p)).toBe("true");
+    expect(navCurrent("/modules", "/modules", "/day/3")).toBe(false);
+  });
+  it("marks nothing on pages outside the main sections", () => {
     for (const p of ["/settings", "/help", "/welcome"]) {
-      for (const s of ["/home", "/syllabus", "/work", "/toolkit"]) expect(navCurrent(s, s, p)).toBe(false);
+      for (const s of ["/home", "/modules", "/work", "/admin"]) expect(navCurrent(s, s, p)).toBe(false);
     }
   });
 });

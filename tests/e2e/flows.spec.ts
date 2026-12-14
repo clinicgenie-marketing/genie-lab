@@ -9,6 +9,8 @@ test.use({ baseURL: `http://localhost:${FLOW_PORT}` });
 test.describe.configure({ mode: "serial" });
 
 async function axe(page: Page) {
+  // Overlays fade in, so wait for running animations to finish: contrast is only meaningful once they have settled.
+  await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))), new Promise((r) => setTimeout(r, 1000))]));
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
@@ -39,22 +41,24 @@ let shareUrl = "";
 test("1. First sign-in: the Welcome tour, then Start Lesson 1.1", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/welcome$/);
-  for (const [n, title] of [[1, "What you will build"], [2, "How a lesson works"], [3, "How review works"], [4, "Get set up for Day 1"]] as const) {
+  for (const [n, title] of [[1, "What you will build"], [2, "How a lesson works"], [3, "How your answers are saved"], [4, "Get set up for Module 1"]] as const) {
     await expect(page.getByText(`Step ${n} of 4`)).toBeVisible();
     await expect(page.getByRole("heading", { level: 2 })).toHaveText(title);
     if (n < 4) await page.getByRole("link", { name: "Next" }).click();
   }
   await page.getByRole("button", { name: "Start Lesson 1.1" }).click();
-  await expect(page).toHaveURL(/\/lesson\/1-1#section-1$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How Websites Work and the Vibe Coding Workflow");
+  await expect(page).toHaveURL(/\/modules\/1\/1-1$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("See the workflow once");
   await page.goto("/");
   await expect(page).toHaveURL(/\/home$/);
-  await expect(page.locator(".gl-page-head")).toContainText("Day 3 of 10");
+  await expect(page.locator(".gl-page-head")).toContainText("Module 1 of 11");
 });
 
 test("2. The daily loop: Continue, read, tick, submit, check, complete, next lesson", async ({ page }) => {
-  await page.goto("/home");
-  await page.getByRole("link", { name: "Continue lesson" }).click();
+  // Version 1 lessons are an archive now, opened from the Version 1 syllabus.
+  await page.goto("/day/1");
+  await page.getByRole("link", { name: /Lesson 1\.1/ }).first().click();
+  await expect(page).toHaveURL(/\/lesson\/1-1/);
   await expect(page.locator("#lesson-position")).toHaveText("Section 1 of 6");
   for (let n = 2; n <= 6; n++) {
     await page.getByRole("link", { name: "Next section" }).click();
@@ -86,14 +90,18 @@ test("2. The daily loop: Continue, read, tick, submit, check, complete, next les
   await page.getByRole("link", { name: "Start Lesson 1.2" }).click();
   await expect(page).toHaveURL(/\/lesson\/1-2/);
 
+  // Home is the Version 2 dashboard; Version 1 work is kept as an archive under My work.
   await page.goto("/home");
-  await expect(page.locator(".gl-today h2")).toHaveText("Setting Up Claude Code CLI and the Terminal");
-  await expect(page.locator(".gl-today")).toContainText("7 lessons behind");
+  await expect(page.locator(".gl-today")).toContainText("Module 1 · Lesson 1.1");
+  await page.goto("/work");
+  await page.getByRole("region", { name: "Version 1 archive" }).getByRole("link", { name: "Version 1 work and review decisions" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Version 1 work");
+  await expect(page.locator(".gl-sub")).toContainText("Lesson 1.1");
   await page.goto("/day/1");
   await expect(page.locator(".gl-lessoncard").first().locator(".gl-badge")).toHaveText("Complete");
 });
 
-test("3. Changes requested: share, record, see it first on Home, resubmit, back to Awaiting review", async ({ page, browser }) => {
+test("3. Changes requested: share, record, see it first under Needs action, resubmit, back to Awaiting review", async ({ page, browser }) => {
   await page.goto("/lesson/2-4/submit");
   await fillAndSubmit(page, "Brief and structure, first version, item");
   await page.waitForURL(/\/work\/2-4\?submitted=1$/);
@@ -110,11 +118,11 @@ test("3. Changes requested: share, record, see it first on Home, resubmit, back 
   await page.getByRole("button", { name: "Record review outcome" }).click();
   await expect(page.locator(".gl-inline-status .gl-tag")).toHaveText("Changes requested");
 
-  await page.goto("/home");
-  const first = page.locator("main .gl-section").first();
-  await expect(first.getByRole("heading", { level: 2 })).toHaveText("Needs your attention");
-  await expect(first).toContainText("The booking journey is missing.");
-  await first.getByRole("link", { name: "Resubmit Lesson 2.4" }).click();
+  await page.goto("/work/v1");
+  await expect(page.getByRole("navigation", { name: "Filter submissions" }).getByRole("link", { name: "Needs action (1)" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "View submission: Lesson 2.4" }).click();
+  await page.waitForURL(/\/work\/2-4$/);
+  await expect(page.locator("main")).toContainText("The booking journey is missing.");
   await page.getByRole("link", { name: "Resubmit" }).click();
   await expect(page.locator("fieldset.gl-evidence__item").first().getByLabel("Your text")).toHaveValue("Brief and structure, first version, item 1.");
   await fillAndSubmit(page, "Brief and structure, second version, item");
@@ -124,10 +132,10 @@ test("3. Changes requested: share, record, see it first on Home, resubmit, back 
   await supervisor.reload();
   await expect(supervisor.getByText("Brief and structure, second version, item 1.")).toBeVisible();
 
-  await page.goto("/home");
-  await expect(page.getByRole("heading", { name: "Needs your attention" })).toHaveCount(0);
-  const waiting = page.locator("section").filter({ has: page.getByRole("heading", { name: "Waiting on your supervisor" }) });
-  await expect(waiting).toContainText("Lesson 2.4");
+  await page.goto("/work/v1");
+  await expect(page.getByRole("navigation", { name: "Filter submissions" }).getByRole("link", { name: "Needs action (0)" })).toBeVisible();
+  await page.goto("/work/v1?filter=awaiting");
+  await expect(page.locator(".gl-sub")).toContainText("Lesson 2.4");
 });
 
 test("4. Getting unstuck: Help, Toolkit search, the earlier lesson, contact the supervisor, back to the same place", async ({ page, context }) => {
@@ -175,7 +183,7 @@ test("4. Getting unstuck: Help, Toolkit search, the earlier lesson, contact the 
   await expect(page.locator("#lesson-position")).toHaveText("Section 1 of 8");
 });
 
-test("5. Returning after a break: Home first, Continue reopens the exact section with ticks intact", async ({ page, browser }) => {
+test("5. Returning after a break: the Version 1 lesson reopens at the exact section with ticks intact", async ({ page, browser }) => {
   // Before the break: Lesson 1.2, section 4, two steps ticked.
   const s = saved(page);
   await page.goto("/lesson/1-2#section-4");
@@ -189,8 +197,8 @@ test("5. Returning after a break: Home first, Continue reopens the exact section
   const later = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   await later.goto(`http://localhost:${FLOW_PORT}/`);
   await expect(later).toHaveURL(/\/home$/);
-  await expect(later.locator(".gl-today")).toContainText("You stopped at section 4 of 8");
-  await later.getByRole("link", { name: "Continue lesson" }).click();
+  await later.goto(`http://localhost:${FLOW_PORT}/lesson/1-2`);
+  await expect(later).toHaveURL(/#section-4$/);
   await expect(later.locator("#lesson-position")).toHaveText("Section 4 of 8");
   const steps = later.locator(".gl-lesson__task").getByRole("checkbox");
   await expect(steps.nth(0)).toBeChecked();
@@ -201,7 +209,7 @@ test("5. Returning after a break: Home first, Continue reopens the exact section
 
 // Pages that need real state (a completed lesson, versions, a recorded decision, a share link), at every width.
 const WIDTHS = [320, 360, 390, 720, 768, 1024, 1280, 1440];
-for (const route of ["/home", "/syllabus", "/day/1", "/day/2", "/work", "/work/2-4", "/work/1-1", "/lesson/1-1/task", "/lesson/1-1/check", "/lesson/1-2#section-4", "/lesson/2-4/submit", "SHARE"]) {
+for (const route of ["/home", "/modules", "/work", "/work/v1", "/syllabus", "/day/1", "/day/2", "/work/2-4", "/work/1-1", "/lesson/1-1/task", "/lesson/1-1/check", "/lesson/1-2#section-4", "/lesson/2-4/submit", "SHARE"]) {
   test(`with real progress: ${route} at every width, no sideways scrolling and no axe violations`, async ({ page }) => {
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });

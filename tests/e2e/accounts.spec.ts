@@ -138,7 +138,7 @@ test("after signing out and in again, Student One's progress is all there", asyn
   await later.goto("/lesson/1-2");
   await expect(later).toHaveURL(/#section-4$/);
   await expect(later.locator(".gl-lesson__task").getByRole("checkbox").first()).toBeChecked();
-  await later.goto("/work");
+  await later.goto("/work/v1");
   await expect(later.locator(".gl-sub")).toContainText("Lesson 1.3");
   await later.goto("/lesson/1-3/task");
   await expect(later.getByText("You marked this lesson complete.")).toBeVisible();
@@ -152,7 +152,7 @@ test("Student Two sees none of Student One's progress or work", async ({ browser
   await expect(page.locator(".gl-stat .ob-stat__figure")).toHaveText("0");
   await page.goto("/day/1");
   await expect(page.locator(".gl-lessoncard").nth(2).locator(".gl-badge")).toHaveText("Not started");
-  await page.goto("/work");
+  await page.goto("/work/v1");
   await expect(page.getByText("You haven't submitted any evidence yet.")).toBeVisible();
   await page.goto("/work/1-3");
   await expect(page.getByText("Nothing has been submitted for this lesson yet")).toBeVisible();

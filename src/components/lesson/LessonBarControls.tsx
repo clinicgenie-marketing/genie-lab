@@ -22,7 +22,7 @@ export function SectionProgress() {
 export function OutlineButton() {
   const { setOutlineOpen, outlineOpen } = useLessonNav();
   return (
-    <button type="button" className="ob-btn ob-btn--on-dark gl-outline-button" aria-haspopup="dialog" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(true)}>
+    <button type="button" className="ob-btn gl-barbtn gl-outline-button" aria-haspopup="dialog" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(true)}>
       <ListTree size={20} aria-hidden="true" focusable="false" />
       Outline
     </button>

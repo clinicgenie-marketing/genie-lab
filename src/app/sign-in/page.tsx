@@ -8,6 +8,7 @@ import { safeNext } from "@/lib/safe-next";
 import { AppFrame } from "@/components/AppFrame";
 import { PageHeader } from "@/components/PageHeader";
 import { SignInForm } from "./SignInForm";
+import { Brand } from "@/components/Brand";
 
 export const metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
@@ -19,8 +20,10 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   return (
     <AppFrame
       bar={
-        <header className="ob-topbar" data-surface="dark">
-          <p className="ob-brand ob-p">{platform.name}</p>
+        <header className="ob-topbar gl-plainbar">
+          <p className="ob-brand gl-brand ob-p">
+            <Brand name={platform.name} />
+          </p>
         </header>
       }
     >

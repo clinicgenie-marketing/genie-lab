@@ -15,6 +15,8 @@ writeFileSync(join(files, "proof.txt"), "Proof of work for the test.\n");
 writeFileSync(join(files, "page.html"), "<p>not allowed</p>");
 
 async function axe(page: Page) {
+  // Overlays fade in, so wait for running animations to finish: contrast is only meaningful once they have settled.
+  await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))), new Promise((r) => setTimeout(r, 1000))]));
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
@@ -154,7 +156,7 @@ test.describe.serial("a review point from submission to acceptance (Lesson 2.4)"
     await expect(page.getByText("Recorded by you from an external review")).toBeVisible();
     await expect(page.getByText(/verified|approved by|authorised by/i)).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Resubmit" })).toBeVisible();
-    await page.goto("/work");
+    await page.goto("/work/v1");
     await expect(page.getByRole("navigation", { name: "Filter submissions" }).getByRole("link", { name: "Needs action (1)" })).toHaveAttribute("aria-current", "page");
     await expect(page.locator(".gl-sub")).toHaveCount(1);
     await expect(page.locator(".gl-sub")).toContainText("Lesson 2.4");
@@ -188,7 +190,7 @@ test.describe.serial("a review point from submission to acceptance (Lesson 2.4)"
     await page.getByLabel(/Reviewer's name/).fill("Test Reviewer");
     await page.getByRole("button", { name: "Record review outcome" }).click();
     await expect(page.locator(".gl-inline-status .gl-tag")).toHaveText("Accepted");
-    await page.goto("/work?filter=accepted");
+    await page.goto("/work/v1?filter=accepted");
     await expect(page.locator(".gl-sub")).toContainText("Lesson 2.4");
   });
 
@@ -290,7 +292,7 @@ test.describe("completing a lesson", () => {
 });
 
 test.describe("layout and accessibility", () => {
-  for (const route of ["/lesson/2-1/submit", "/work", "/work/3-2", "/lesson/1-1/check", "/lesson/1-3/task"]) {
+  for (const route of ["/lesson/2-1/submit", "/work", "/work/v1", "/work/3-2", "/lesson/1-1/check", "/lesson/1-3/task"]) {
     for (const width of [320, 390, 720, 1280]) {
       test(`${route} at ${width}px: no sideways scrolling and no axe violations`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });

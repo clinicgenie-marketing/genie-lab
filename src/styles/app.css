@@ -1,11 +1,14 @@
 /*
- * Genie Lab layout. Every value is a design system token (src/styles/generated/tokens.css).
- * Component looks come from the design system's ob- classes; gl- classes only place them.
+ * Genie Lab layout. Every value is a token: the design system's
+ * (src/styles/generated/tokens.css) as the theme overrides it (src/styles/theme.css).
+ * Component looks come from the design system's ob- classes and the theme; gl- classes
+ * place them and style the parts the design system does not have.
  *
- * Breakpoints (docs/DECISIONS.md, decision 5):
+ * Breakpoints (docs/DECISIONS.md, decisions 5 and 12):
+ *   1360px  Home: the progress rail sits beside the main column
  *   1280px  lesson layout: outline rail, reading column, task panel (Phase 3)
  *   1200px  design system frame: full frame on `outer`, desktop gutters
- *   1024px  top bar wraps the main items onto their own row; lesson layout changes
+ *   1024px  the main bar is a sidebar from here and a top bar below; lesson layout changes
  *    768px  design system small screen: -sm type, mobile gutters, account menu
  */
 
@@ -46,7 +49,7 @@ body { background: var(--outer); }
 /* Frame and canvas */
 .gl-outer { min-height: 100vh; display: flex; flex-direction: column; }
 .gl-frame { width: 100%; max-width: var(--width-shell); margin: 0 auto; flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.gl-canvas { flex: 1; min-width: 0; }
+.gl-canvas { flex: 1; min-width: 0; border-radius: 0 0 var(--radius-shell) var(--radius-shell); }
 .gl-canvas:focus { outline: none; }
 .gl-content { max-width: var(--width-content); margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-8); }
 
@@ -57,13 +60,65 @@ body { background: var(--outer); }
 @media (max-width: 767.98px) {
   .gl-outer { padding: 0; }
   .gl-frame { border-radius: 0; padding: 0; }
-  .gl-canvas { padding: var(--gutter-mobile); }
+  .gl-canvas { padding: var(--gutter-mobile); border-radius: 0; }
   .gl-content { gap: var(--space-6); }
 }
 
-/* Top bar */
-.gl-topbar__nav .ob-nav a[aria-current="true"] { background: var(--canvas); color: var(--ink); }
-.gl-topbar__menu { display: none; }
+/* Buttons on a bar: quiet, on `shell`. */
+.gl-barbtn { background: var(--surface); color: var(--ink); border-color: var(--border-subtle); }
+.gl-barbtn:hover { background: var(--accent-soft); border-color: var(--accent-soft); }
+.gl-plainbar { border-radius: var(--radius-shell) var(--radius-shell) 0 0; }
+
+/* Platform icon with the name: beside it on a top bar, above it in the sidebar. The icon is as tall as the name's line, so the bar keeps its height. */
+.gl-brand { display: inline-flex; align-items: center; gap: var(--space-2); }
+.gl-brand__mark { display: block; flex: none; width: 1.75rem; height: 1.75rem; }
+
+/* Main bar: a sidebar from 1024px, a top bar below. */
+.gl-topbar__nav .ob-nav a[aria-current] { background: var(--accent-soft); color: var(--ink); font-weight: 700; }
+.gl-topbar__menu, .gl-topbar__label, .gl-topbar__name, .gl-helpbtn__label { display: none; }
+.gl-topbar__icon { flex: none; }
+.gl-topbar__who { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 0; }
+
+@media (min-width: 1024px) {
+  /*
+   * The frame is exactly the height of the window: the canvas scrolls inside it and the
+   * sidebar stays put (CanvasScroll keeps new pages at the top and the scrolling keys working).
+   */
+  .gl-outer--sidebar { height: 100vh; height: 100dvh; min-height: 0; }
+  .gl-frame--sidebar { display: grid; grid-template-columns: var(--width-sidebar) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; }
+  /* Both scrollers are positioned, so the visually hidden text inside them scrolls with them instead of stretching the page. */
+  .gl-frame--sidebar > .gl-canvas { position: relative; overflow-y: auto; border-radius: 0 var(--radius-shell) var(--radius-shell) 0; }
+  /* Scrolls inside itself if the window is very short. */
+  .gl-topbar {
+    position: relative; min-height: 0; overflow-y: auto;
+    flex-direction: column; align-items: stretch; justify-content: flex-start; gap: var(--space-8);
+    padding: var(--space-6) var(--space-4);
+  }
+  .gl-topbar__brand { flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: 0 var(--space-3); font-size: 1.375rem; line-height: 1.75rem; }
+  .gl-topbar__brand .gl-brand__mark { width: 3rem; height: 3rem; }
+  .gl-topbar__label {
+    display: block; padding: 0 var(--space-3); margin-bottom: var(--space-2);
+    font-size: 0.75rem; line-height: 1rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+  }
+  .gl-topbar__nav .ob-nav { flex-direction: column; }
+  .gl-topbar__nav .ob-nav a { display: flex; gap: var(--space-3); padding: 0 var(--space-3); border-radius: var(--radius-input); }
+  .gl-topbar__icon { color: var(--text-muted); }
+  .gl-topbar [aria-current] > .gl-topbar__icon { color: var(--accent); }
+
+  /* Help, Settings and the learner sit at the foot, as rows like the main items. */
+  .gl-topbar__utils { margin-top: auto; flex-direction: column; align-items: stretch; gap: var(--space-1); }
+  .gl-topbar__utils .gl-tip { display: flex; }
+  .gl-topbar__utils .gl-tip__bubble { display: none; }
+  .gl-topbar__utils .gl-barbtn {
+    width: 100%; justify-content: flex-start; gap: var(--space-3); padding: 0 var(--space-3);
+    border-radius: var(--radius-input); border-color: transparent; background: transparent; color: var(--text-secondary);
+  }
+  .gl-topbar__utils .gl-barbtn:hover { background: var(--canvas); color: var(--ink); }
+  .gl-topbar__utils .gl-barbtn[aria-current="page"] { background: var(--accent-soft); color: var(--ink); font-weight: 700; }
+  .gl-helpbtn__label { display: inline; }
+  .gl-topbar__who { display: flex; margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-card); background: var(--canvas); }
+  .gl-topbar__name { display: block; min-width: 0; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+}
 
 @media (max-width: 1023.98px) {
   /* The design system's ob-topbar--compact, applied by width. */
@@ -72,6 +127,7 @@ body { background: var(--outer); }
   .gl-topbar__nav .ob-nav { display: grid; grid-template-columns: repeat(4, 1fr); }
   .gl-topbar__nav .ob-nav li { display: flex; justify-content: center; min-width: 0; }
   .gl-topbar__nav .ob-nav a { justify-content: center; padding: 0 var(--space-2); text-align: center; }
+  .gl-topbar__nav .gl-topbar__icon { display: none; }
 }
 @media (max-width: 767.98px) {
   .gl-topbar__wide { display: none; }
@@ -98,9 +154,7 @@ body { background: var(--outer); }
   border-radius: var(--radius-button); color: var(--ink); font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; text-decoration: none;
 }
 .gl-account__list a:hover { background: var(--surface-muted); }
-.gl-account__list a[aria-current="page"] { background: var(--canvas); }
-/* The panel is a light surface inside the dark bar, so it takes the light focus ring. */
-[data-surface="dark"] .gl-account__panel :focus-visible { outline-color: var(--ink); }
+.gl-account__list a[aria-current="page"] { background: var(--accent-soft); }
 
 /* Tooltip */
 .gl-tip { position: relative; display: inline-flex; }
@@ -123,8 +177,7 @@ body { background: var(--outer); }
 .gl-lessonbar__crumbs { grid-area: crumbs; min-width: 0; }
 .gl-lessonbar__progress { grid-area: progress; display: flex; flex-direction: column; gap: var(--space-1); min-width: 160px; }
 .gl-lessonbar__end { grid-area: end; justify-self: end; }
-.gl-crumbs--dark li, .gl-crumbs--dark li + li::before, .gl-crumbs--dark a { color: var(--on-shell); }
-.gl-crumbs--dark [aria-current="page"] { font-weight: 500; }
+.gl-lessonbar__crumbs [aria-current="page"] { font-weight: 500; color: var(--text-secondary); }
 
 @media (max-width: 1023.98px) {
   .gl-lessonbar {
@@ -134,11 +187,11 @@ body { background: var(--outer); }
   }
 }
 
-/* Progress bar: `on-shell` fill on the dark bar. */
-.gl-progress { appearance: none; width: 100%; height: 6px; border: 0; border-radius: var(--radius-pill); background: var(--text-secondary); overflow: hidden; }
-.gl-progress::-webkit-progress-bar { background: var(--text-secondary); border-radius: var(--radius-pill); }
-.gl-progress::-webkit-progress-value { background: var(--on-shell); border-radius: var(--radius-pill); }
-.gl-progress::-moz-progress-bar { background: var(--on-shell); border-radius: var(--radius-pill); }
+/* Progress bar: `accent` fill on an `accent-soft` track. */
+.gl-progress { appearance: none; width: 100%; height: 6px; border: 0; border-radius: var(--radius-pill); background: var(--accent-soft); overflow: hidden; }
+.gl-progress::-webkit-progress-bar { background: var(--accent-soft); border-radius: var(--radius-pill); }
+.gl-progress::-webkit-progress-value { background: var(--accent); border-radius: var(--radius-pill); }
+.gl-progress::-moz-progress-bar { background: var(--accent); border-radius: var(--radius-pill); }
 
 /* Page header */
 .gl-page-head { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -153,8 +206,8 @@ body { background: var(--outer); }
   box-shadow: inset 0 0 0 1px var(--border-control);
   font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; text-decoration: none;
 }
-.gl-subnav a:hover { background: var(--surface-muted); }
-.gl-subnav a[aria-current="page"] { background: var(--ink); color: var(--on-shell); box-shadow: none; }
+.gl-subnav a:hover { background: var(--accent-soft); }
+.gl-subnav a[aria-current="page"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 
 /* Placeholder for routes built in later phases. */
 .gl-notbuilt { max-width: var(--width-prose); }
@@ -322,7 +375,7 @@ body { background: var(--outer); }
   padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink);
   font-family: var(--font-body); font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; cursor: pointer;
 }
-.gl-tabs [role="tab"][aria-selected="true"] { background: var(--ink); color: var(--on-shell); }
+.gl-tabs [role="tab"][aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
 .gl-tabs__count { font-size: 0.8125rem; line-height: 1.1875rem; font-weight: 500; }
 
 /* Outline (rail and drawer). */
@@ -336,11 +389,11 @@ body { background: var(--outer); }
 }
 .gl-outline__list a { min-height: var(--height-control); }
 .gl-outline__list a:hover { background: var(--surface-muted); text-decoration: underline; }
-.gl-outline__list a[aria-current] { background: var(--ink); color: var(--on-shell); font-weight: 600; }
+.gl-outline__list a[aria-current] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .gl-outline__num { font-weight: 600; }
 .gl-outline__self { color: var(--text-secondary); }
 .gl-outline__status { display: block; font-size: 0.8125rem; line-height: 1.1875rem; color: var(--text-secondary); }
-.gl-outline__list a[aria-current] .gl-outline__status { color: var(--on-shell); }
+.gl-outline__list a[aria-current] .gl-outline__status { color: var(--on-accent); }
 
 /* Drawer on the native dialog. */
 .gl-drawer { margin: 0 0 0 auto; padding: 0; border: 0; width: min(var(--width-drawer), 100%); max-width: 100%; height: 100%; max-height: 100%; background: var(--surface); border-radius: var(--radius-card) 0 0 var(--radius-card); box-shadow: var(--shadow-overlay); }
@@ -477,7 +530,7 @@ html[data-text-size="larger"] { font-size: 125%; }
 .gl-glossary__term dd { margin: var(--space-1) 0 0; }
 .gl-glossary__term:target { outline: 3px solid var(--ink); outline-offset: var(--space-2); border-radius: var(--radius-input); }
 .gl-kit { list-style: none; margin: 0; padding: 0; }
-@media (max-width: 1023.98px) { .gl-kit { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1279.98px) { .gl-kit { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 767.98px) { .gl-kit { grid-template-columns: 1fr; gap: var(--space-4); } }
 .gl-statuses { display: flex; flex-direction: column; gap: var(--space-8); max-width: var(--width-prose); }
 .gl-statuses section { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -497,29 +550,95 @@ html[data-text-size="larger"] { font-size: 125%; }
 .gl-help__snippet { font-size: 0.8125rem; line-height: 1.1875rem; color: var(--text-secondary); overflow-wrap: anywhere; }
 .gl-help__snippet--code { font-family: var(--font-code); }
 .gl-narrow .gl-help h2 { font-size: 1.375rem; line-height: 1.75rem; font-weight: 650; font-family: var(--font-heading); color: var(--ink); }
-/* Home */
-.gl-today { max-width: var(--width-content); gap: var(--space-3); }
-.gl-today__meta, .gl-today__text { color: var(--text-secondary); }
+/* Home: a main column and, from 1360px, a progress rail beside it. */
+.gl-home { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.gl-home__main { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.gl-home__rail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); min-width: 0; align-items: start; }
+@media (min-width: 768px) and (max-width: 1359.98px) { .gl-home__rail { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1360px) { .gl-home { grid-template-columns: minmax(0, 1fr) 304px; } }
+
+/* Continue learning: the one `accent` card. Text is `on-accent`; the button is `ink`. */
+.gl-today { position: relative; overflow: hidden; container-type: inline-size; gap: var(--space-3); padding: var(--space-8); }
+.gl-today > :not(.gl-today__deco) { position: relative; }
+.gl-today__deco { display: none; position: absolute; top: 0; right: 0; width: 42%; height: 100%; color: var(--accent-glow); pointer-events: none; }
+.gl-today__meta, .gl-today__text { color: var(--on-accent); }
+.gl-today__eyebrow { font-size: 0.8125rem; line-height: 1.1875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 .gl-today h2 { overflow-wrap: anywhere; }
+.gl-today .ob-card__actions { margin-top: var(--space-3); }
+.gl-today .ob-btn--primary { background: var(--ink); color: var(--on-shell); gap: var(--space-3); }
+.gl-today .ob-btn--primary:hover { background: var(--text-secondary); }
+.gl-today .ob-btn--primary:has(.gl-today__arrow) { padding-right: var(--space-2); }
+.gl-today__arrow { display: inline-grid; place-items: center; width: var(--space-8); height: var(--space-8); border-radius: var(--radius-circle); background: var(--on-shell); color: var(--ink); }
+.gl-today :focus-visible { outline-color: var(--on-accent); }
+/* The sparkles show only where the card is wide enough to keep them clear of the text. */
+@container (min-width: 560px) {
+  .gl-today__deco { display: block; }
+  .gl-today > :not(.gl-today__deco) { max-width: 58%; }
+}
+@media (max-width: 767.98px) { .gl-today { padding: var(--space-6); } }
+
 .gl-attention { gap: var(--space-2); }
 .gl-attention__notes { color: var(--ink); }
-.gl-dayrow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); }
-@media (max-width: 1023.98px) { .gl-dayrow { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 767.98px) { .gl-dayrow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Stat chips: a tinted icon, a figure and what it counts. */
+.gl-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-4); }
+.gl-statchip { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface); }
+.gl-statchip__icon { flex: none; display: grid; place-items: center; width: var(--height-control); height: var(--height-control); border-radius: var(--radius-input); color: var(--ink); }
+.gl-tint--lavender { background: var(--lavender); color: var(--accent); }
+.gl-tint--butter { background: var(--butter); }
+.gl-tint--cyan { background: var(--cyan); }
+.gl-statchip__text { display: flex; flex-direction: column; min-width: 0; }
+.gl-statchip__figure { font-size: 0.8125rem; line-height: 1.1875rem; font-weight: 500; color: var(--text-muted); }
+.gl-statchip__label { font-family: var(--font-heading); font-size: 0.9375rem; line-height: 1.375rem; font-weight: 700; letter-spacing: -0.01em; }
+
+/* Day tiles */
+.gl-dayrow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(168px, 45%), 1fr)); gap: var(--space-3); }
 .gl-daytile {
   display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); height: 100%;
-  padding: var(--space-4); border-radius: var(--radius-input); background: var(--surface); color: var(--ink); text-decoration: none;
+  padding: var(--space-4); border-radius: var(--radius-code); background: var(--surface); color: var(--ink); text-decoration: none;
   box-shadow: inset 0 0 0 1px var(--border-subtle);
 }
 .gl-daytile:hover { box-shadow: inset 0 0 0 1px var(--border-control); }
-.gl-daytile--current { background: var(--cyan); }
-.gl-daytile__n { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.gl-daytile--current { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.gl-daytile--current:hover { box-shadow: inset 0 0 0 2px var(--accent-hover); }
+.gl-daytile__n { font-family: var(--font-heading); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .gl-daytile__review { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin-top: var(--space-1); max-width: 100%; }
 /* At larger text sizes a tag may wrap inside a narrow tile rather than push the page sideways. */
 .gl-daytile .ob-badge { white-space: normal; max-width: 100%; }
 .gl-dayrow > li { min-width: 0; }
-.gl-shortcuts { list-style: none; margin: 0; padding: 0; }
-@media (max-width: 1023.98px) { .gl-shortcuts { grid-template-columns: 1fr; gap: var(--space-4); } }
+
+/* Progress rail */
+.gl-railcard { gap: var(--space-4); min-width: 0; }
+.gl-railcard__lead { font-family: var(--font-heading); font-size: 1.0625rem; line-height: 1.5rem; font-weight: 700; letter-spacing: -0.01em; text-align: center; }
+.gl-railcard__sub { text-align: center; }
+.gl-railcard__lead + .gl-railcard__sub { margin-top: calc(-1 * var(--space-3)); }
+.gl-ring { position: relative; width: 128px; height: 128px; margin: var(--space-2) auto 0; }
+.gl-ring > svg { display: block; width: 100%; height: 100%; }
+.gl-ring > svg circle { fill: none; stroke-width: 6; stroke-linecap: round; }
+.gl-ring__track { stroke: var(--accent-soft); }
+.gl-ring__arc { stroke: var(--accent); }
+.gl-ring__who {
+  position: absolute; inset: 14px; display: grid; place-items: center; border-radius: var(--radius-circle);
+  background: var(--accent-soft); color: var(--accent); font-family: var(--font-heading); font-size: 1.75rem; line-height: 1; font-weight: 700;
+}
+.gl-ring__percent {
+  position: absolute; top: 0; right: calc(-1 * var(--space-3)); padding: 2px var(--space-2); border-radius: var(--radius-pill);
+  background: var(--accent); color: var(--on-accent); font-size: 0.8125rem; line-height: 1.1875rem; font-weight: 700;
+}
+.gl-chart { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-code); background: var(--canvas); }
+.gl-chart__bars { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); }
+.gl-chart__col { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-width: 0; }
+.gl-chart__track { display: flex; align-items: flex-end; width: 100%; height: 96px; border-radius: var(--space-2); background: var(--surface-muted); overflow: hidden; }
+.gl-chart__fill { display: block; width: 100%; border-radius: var(--space-2); background: var(--accent-glow); }
+.gl-chart__col--current .gl-chart__fill { background: var(--accent); }
+.gl-chart__x { min-width: 1.5rem; padding: 0 var(--space-1); border-radius: var(--radius-pill); text-align: center; font-size: 0.8125rem; line-height: 1.375rem; font-weight: 600; color: var(--text-muted); }
+.gl-chart__col--current .gl-chart__x { background: var(--accent); color: var(--on-accent); }
+
+/* Shortcuts */
+.gl-shortcuts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.gl-shortcut { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+.gl-shortcut + .gl-shortcut { padding-top: var(--space-4); border-top: 1px dashed var(--border-subtle); }
+.gl-shortcut__main { display: flex; flex-direction: column; gap: var(--space-1); align-items: flex-start; min-width: 0; }
 
 /* Welcome */
 .gl-welcome { max-width: var(--width-prose); display: flex; flex-direction: column; gap: var(--space-6); }
@@ -530,7 +649,7 @@ html[data-text-size="larger"] { font-size: 125%; }
   background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--border-control); text-decoration: none;
   font-size: 0.875rem; line-height: 1.25rem; font-weight: 600;
 }
-.gl-welcome__steps a[aria-current="step"] { background: var(--ink); color: var(--on-shell); box-shadow: none; }
+.gl-welcome__steps a[aria-current="step"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .gl-welcome__card { gap: var(--space-5); }
 .gl-welcome__nav { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 
@@ -544,7 +663,7 @@ html[data-text-size="larger"] { font-size: 125%; }
  */
 @media (min-width: 1024px) {
   /* Matches the design system's ".ob-frame .ob-topbar { background: transparent }" so the stuck bar stays opaque. */
-  .ob-frame .gl-lessonbar { position: sticky; top: 0; z-index: 20; background: var(--shell); }
+  .ob-frame .gl-lessonbar { position: sticky; top: 0; z-index: 20; background: var(--shell); border-radius: var(--radius-shell) var(--radius-shell) 0 0; box-shadow: 0 1px 0 var(--border-subtle); }
   html:has(.gl-lessonbar) { scroll-padding-top: calc(var(--height-topbar) + var(--space-4)); }
   .gl-lesson__rail, .gl-lesson__task { top: calc(var(--height-topbar) + var(--space-6)); max-height: calc(100vh - var(--height-topbar) - var(--space-12)); }
   .gl-section-title { scroll-margin-top: calc(var(--height-topbar) + var(--space-6)); }
@@ -552,3 +671,90 @@ html[data-text-size="larger"] { font-size: 125%; }
 /* Sign in */
 .gl-signin-card { gap: var(--space-5); }
 .gl-signin { display: flex; flex-direction: column; gap: var(--space-5); }
+
+/* ---------- Version 2: modules, lessons and practical records ---------- */
+.gl-v2lesson { max-width: var(--width-prose); margin-inline: auto; display: flex; flex-direction: column; gap: var(--space-8); }
+/* Flex children default to min-width: auto, which lets a file input or long word widen the page. */
+.gl-v2lesson > *, .gl-v2recordcard > *, .gl-v2record > * { min-width: 0; max-width: 100%; }
+.gl-v2section { display: flex; flex-direction: column; gap: var(--space-4); }
+.gl-v2section > h2, .gl-v2example > h2 { scroll-margin-top: calc(var(--height-topbar) + var(--space-6)); }
+.gl-v2facts dl { margin: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.gl-v2facts dt { font-size: 0.8125rem; line-height: 1.1875rem; font-weight: 700; color: var(--text-secondary); }
+.gl-v2facts dd { margin: var(--space-1) 0 0; font-size: 1.0625rem; line-height: 1.75rem; overflow-wrap: anywhere; }
+.gl-v2example { gap: var(--space-3); padding: var(--space-5) var(--space-6); }
+.gl-v2steps { margin: 0; padding-left: var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
+.gl-v2steps > li::marker { font-weight: 700; }
+.gl-v2check { display: flex; flex-direction: column; gap: var(--space-3); }
+.gl-v2followup > summary { font-weight: 600; }
+
+.gl-v2carried { gap: var(--space-2); padding: var(--space-5) var(--space-6); }
+.gl-v2carried__values { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.gl-v2carried__values dt { font-size: 0.8125rem; line-height: 1.1875rem; font-weight: 700; }
+.gl-v2carried__values dd { margin: var(--space-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.gl-v2recordcard { gap: var(--space-5); }
+.gl-v2record { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.gl-v2record__group { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-5); }
+.gl-v2record__group + .gl-v2record__group { padding-top: var(--space-5); border-top: 1px solid var(--border-subtle); }
+.gl-v2record__legend { padding: 0; font-weight: 700; font-size: 1.0625rem; line-height: 1.5rem; float: left; width: 100%; }
+.gl-v2record__legend + * { clear: both; }
+.gl-v2record__outcome { font-family: var(--font-heading); font-weight: 700; font-size: 1.25rem; line-height: 1.75rem; }
+.gl-v2record__note { max-width: 44ch; }
+.gl-v2field { scroll-margin-top: calc(var(--height-topbar) + var(--space-6)); }
+.gl-v2field textarea.ob-input { min-height: 8.5rem; resize: vertical; }
+.gl-v2save { display: flex; flex-direction: column; gap: var(--space-2); }
+.gl-v2done { outline: none; }
+.gl-v2done:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.gl-v2done .ob-card__actions { margin-top: var(--space-3); }
+.gl-v2shots { min-width: 0; }
+.gl-v2shots .gl-fileinput { width: 100%; max-width: 100%; min-width: 0; }
+.gl-v2files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+
+.gl-v2answers { display: flex; flex-direction: column; gap: var(--space-5); max-width: var(--width-prose); }
+.gl-v2answers dl, dl.gl-v2answers { margin: 0; display: flex; flex-direction: column; gap: var(--space-5); }
+.gl-v2answers__item { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; scroll-margin-top: calc(var(--height-topbar) + var(--space-6)); }
+.gl-v2answers__item dt { display: flex; flex-direction: column; gap: var(--space-1); }
+.gl-v2answers__item dd { margin: 0; }
+.gl-v2answers__q { font-weight: 600; overflow-wrap: anywhere; }
+
+.gl-v2pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-5); border-top: 1px solid var(--border-subtle); }
+.gl-v2read, .gl-v2recordsummary { max-width: var(--width-prose); }
+.gl-v2recordpage { display: flex; flex-direction: column; gap: var(--space-6); max-width: var(--width-prose); }
+
+.gl-daytile__title { color: var(--text-secondary); overflow-wrap: anywhere; }
+
+/* Admin */
+.gl-admintable { max-width: 100%; }
+.gl-admintable th[scope="row"] { font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+.gl-admintable__sub { display: block; font-weight: 400; }
+.gl-adminfacts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-4); max-width: var(--width-content); }
+.gl-adminfacts > div { background: var(--surface); border-radius: var(--radius-card); padding: var(--space-4) var(--space-5); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.gl-adminfacts dt { font-size: 0.8125rem; line-height: 1.1875rem; font-weight: 700; color: var(--text-secondary); }
+.gl-adminfacts dd { margin: var(--space-1) 0 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 719.98px) {
+  .gl-admintable tbody th { display: block; width: 100%; padding: var(--space-2) var(--space-4); border-bottom: 0; font-size: 1rem; }
+}
+
+
+/* Module images (Version 2): a 4:3 thumbnail on each module card and a 16:9 image on the module's page.
+   Both reserve their space before the file arrives. */
+.gl-modcard { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-3) var(--space-4); align-items: start; }
+.gl-modcard__media { grid-column: 1; grid-row: 1; display: block; aspect-ratio: 4 / 3; border-radius: var(--radius-code); overflow: hidden; background: var(--surface-muted); }
+.gl-modcard__thumb { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Narrow screens: the thumbnail sits beside the module's name and state; everything else runs the full width below. */
+.gl-modcard__body { display: contents; }
+.gl-modcard__body > * { grid-column: 1 / -1; min-width: 0; }
+.gl-modcard__body > .gl-daycard__head { grid-column: 2; }
+@media (min-width: 720px) {
+  .gl-modcard { grid-template-columns: 208px minmax(0, 1fr); column-gap: var(--space-6); }
+  .gl-modcard__body { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+}
+
+.gl-modhero { display: grid; gap: var(--space-6); align-items: center; }
+.gl-modhero__text { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.gl-modhero__media { margin: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.gl-modhero__img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-card); background: var(--surface-muted); }
+.gl-modhero__credit { color: var(--text-secondary); font-weight: 500; }
+@media (min-width: 1100px) {
+  .gl-modhero--media { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); }
+}

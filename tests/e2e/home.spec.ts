@@ -2,13 +2,15 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { HOME_PORT } from "../../playwright.config";
 
-// The home server: fresh data, development dates, today Wed 18 Nov 2026, so Day 3 is today
-// and Days 1 and 2 (8 lessons) count as behind until done.
+// The home server: fresh data. Home is the Version 2 dashboard: modules, not days. (The
+// server's development dates only affect the Version 1 archive.)
 test.use({ baseURL: `http://localhost:${HOME_PORT}` });
 // One file, run in order: the Settings test changes text size for every page on this server.
 test.describe.configure({ mode: "serial" });
 
 async function axe(page: Page) {
+  // Overlays fade in, so wait for running animations to finish: contrast is only meaningful once they have settled.
+  await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))), new Promise((r) => setTimeout(r, 1000))]));
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
@@ -23,12 +25,17 @@ test.describe.serial("first visit, Home and Settings", () => {
     await expect(page.getByText("Clinic Genie Vibe Coding Intern Platform")).toBeVisible();
     await expect(page.getByText("Step 1 of 4")).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Welcome tour" }).getByRole("link", { name: "What you will build" })).toHaveAttribute("aria-current", "step");
-    await expect(page.getByText("you will build a website for Saffron Wellness Clinic, a fictional practice client")).toBeVisible();
+    await expect(page.getByText(/will build a website for Saffron Wellness Clinic, a fictional practice client/)).toBeVisible();
+    await expect(page.locator(".gl-welcome__card li")).toHaveCount(11);
     expect(await axe(page)).toEqual([]);
     await page.getByRole("link", { name: "Next" }).click();
     await expect(page.getByText("Step 2 of 4")).toBeVisible();
     await expect(page.getByRole("heading", { level: 2 })).toHaveText("How a lesson works");
+    await page.goto("/welcome?step=3");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText("How your answers are saved");
+    await expect(page.locator(".gl-welcome__card")).toContainText("Nobody needs to approve them first.");
     await page.goto("/welcome?step=4");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText("Get set up for Module 1");
     await expect(page.locator(".gl-needs dt")).toHaveCount(4);
     await expect(page.getByRole("button", { name: "Start Lesson 1.1" })).toBeVisible();
     await page.goto("/welcome?step=1");
@@ -38,67 +45,79 @@ test.describe.serial("first visit, Home and Settings", () => {
     await expect(page).toHaveURL(/\/home$/);
   });
 
-  test("Home on a fresh start: Start Lesson 1.1, lessons behind, the 10 days, nothing waiting", async ({ page }) => {
+  test("Home on a fresh start: the current module, Start learning, the 11 modules", async ({ page }) => {
     await page.goto("/home");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Home");
-    await expect(page.locator(".gl-page-head").getByText("Day 3 of 10: Design and Markdown Instructions")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Needs your attention" })).toHaveCount(0);
+    await expect(page.locator(".gl-page-head").getByText("Module 1 of 11: Run a website and make your first change")).toBeVisible();
     const today = page.locator(".gl-today");
-    await expect(today.getByRole("heading", { level: 2 })).toHaveText("How Websites Work and the Vibe Coding Workflow");
-    await expect(today).toContainText("8 lessons behind. Earlier days stay open, so you can catch up; nothing is blocked.");
+    await expect(today).toContainText("Module 1 · Lesson 1.1");
+    await expect(today.getByRole("heading", { level: 2 })).toHaveText("See the workflow once");
+    await expect(today.locator(".gl-badge")).toHaveText("Not started");
     const primary = page.locator("main .ob-btn--primary");
     await expect(primary).toHaveCount(1);
-    await expect(primary).toHaveText("Start Lesson 1.1");
-    await expect(page.locator(".gl-daytile")).toHaveCount(10);
-    await expect(page.locator(".gl-daytile[aria-current='date']")).toContainText("Day 3");
-    await expect(page.locator(".gl-daytile").nth(5).locator(".gl-chip")).toHaveText("Locked");
-    await expect(page.getByText("Nothing is waiting on your supervisor.")).toBeVisible();
-    for (const name of ["View prompts", "Open the glossary", "View commands"]) await expect(page.getByRole("link", { name })).toBeVisible();
+    await expect(primary).toHaveText("Start learning");
+    await expect(primary).toHaveAttribute("href", "/modules/1/1-1");
+    await expect(page.locator(".gl-stats")).toContainText("0 of 44");
+    await expect(page.locator(".gl-stats")).toContainText("0 of 11");
+    await expect(page.locator(".gl-daytile")).toHaveCount(11);
+    await expect(page.locator(".gl-daytile[aria-current='step']")).toContainText("Module 1");
+    await expect(page.locator(".gl-daytile").nth(0).locator(".gl-chip")).toHaveText("Open");
+    await expect(page.locator(".gl-daytile").nth(1).locator(".gl-chip")).toHaveText("Locked");
+    // Nothing on Home is paced by day or waits for a review.
+    await expect(page.locator("main")).not.toContainText(/\bDay \d|behind|Waiting on your supervisor/);
+    for (const name of ["View modules", "View my work", "Open Help"]) await expect(page.getByRole("link", { name })).toBeVisible();
     expect(await axe(page)).toEqual([]);
   });
 
-  test("Continue reopens the exact section where the intern stopped", async ({ page }) => {
+  test("Continue learning follows the learner: after Mark as read, then after a saved draft", async ({ page }) => {
+    await page.goto("/home");
+    await page.getByRole("link", { name: "Start learning" }).click();
+    await page.getByRole("button", { name: "Mark as read" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Marked as read on" })).toBeVisible();
+    await page.goto("/home");
+    const today = page.locator(".gl-today");
+    await expect(today).toContainText("Module 1 · Lesson 1.2");
+    await expect(page.locator(".gl-stats")).toContainText("1 of 44");
+    const cont = page.getByRole("link", { name: "Continue learning" });
+    await expect(cont).toHaveAttribute("href", "/modules/1/1-2");
+    await cont.click();
+    await page.getByRole("textbox").first().fill("npm run dev, http://localhost:3000");
+    await expect(page.getByRole("status").filter({ hasText: "Draft saved at" })).toBeVisible();
+    await page.goto("/home");
+    await expect(today).toContainText("Module 1 · Lesson 1.3");
+    await expect(today).toContainText("Your first change record is saved as a draft.");
+    await expect(page.getByRole("link", { name: "Continue learning" })).toHaveAttribute("href", "/modules/1/1-3");
+  });
+
+  test("My work lists the 11 records; the Version 1 archive appears only when there is Version 1 work", async ({ page }) => {
+    await page.goto("/work");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("My work");
+    const rows = page.getByRole("list", { name: "Module records" }).locator(".gl-sub");
+    await expect(rows).toHaveCount(11);
+    await expect(rows.nth(0)).toContainText("First change record");
+    await expect(rows.nth(0).locator(".gl-badge")).toHaveText("Draft");
+    await expect(rows.nth(0).getByRole("link", { name: "Continue record: Module 1" })).toHaveAttribute("href", "/modules/1/record");
+    await expect(rows.nth(1)).toContainText("Opens after Module 1");
+    await expect(page.getByRole("region", { name: "Version 1 archive" })).toHaveCount(0);
+    expect(await axe(page)).toEqual([]);
+
+    // The draft record page links each entry back to the lesson where it is edited.
+    await rows.nth(0).getByRole("link", { name: "Continue record: Module 1" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("First change record");
+    await expect(page.locator("main")).toContainText("npm run dev, http://localhost:3000");
+    await expect(page.locator("main")).toContainText("Not filled in yet.");
+    expect(await axe(page)).toEqual([]);
+
+    // Opening a Version 1 lesson creates Version 1 progress, so the archive is offered.
     const save = saved(page);
     await page.goto("/lesson/1-1#section-3");
     await save;
-    await page.goto("/home");
-    const today = page.locator(".gl-today");
-    await expect(today).toContainText("You stopped at section 3 of 6: Understand your role when working with Claude.");
-    await expect(today.locator(".gl-badge")).toHaveText("In progress");
-    const cont = page.getByRole("link", { name: "Continue lesson" });
-    await expect(cont).toHaveAttribute("href", "/lesson/1-1#section-3");
-    await cont.click();
-    await expect(page.locator("#lesson-position")).toHaveText("Section 3 of 6");
-  });
-
-  test("a submission at a review point waits on the supervisor; Changes requested comes first under Needs your attention", async ({ page }) => {
-    await page.goto("/lesson/2-4/submit");
-    const items = page.locator("fieldset.gl-evidence__item");
-    for (let i = 0; i < (await items.count()); i++) await items.nth(i).getByLabel("Your text").fill(`Item ${i + 1}.`);
-    await page.locator("form.gl-evidence").getByRole("button", { name: "Submit evidence" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Submit evidence" }).click();
-    await page.waitForURL(/\/work\/2-4\?submitted=1$/);
-    await page.goto("/home");
-    const waiting = page.locator("section").filter({ has: page.getByRole("heading", { name: "Waiting on your supervisor" }) });
-    await expect(waiting.locator(".gl-sub")).toContainText("Lesson 2.4");
-    await expect(waiting.locator(".gl-tag")).toHaveText("Awaiting review");
-    await expect(page.locator(".gl-daytile").nth(1).locator(".gl-tag")).toHaveText("Awaiting review");
-
-    await page.goto("/work/2-4#record");
-    await page.getByLabel("Changes requested").check();
-    await page.getByLabel(/Reviewer's name/).fill("Test Reviewer");
-    await page.getByLabel(/supervisor's notes/).fill("Add the booking journey.");
-    await page.getByRole("button", { name: "Record review outcome" }).click();
-    await expect(page.locator(".gl-review-record .gl-tag").first()).toHaveText("Changes requested");
-
-    await page.goto("/home");
-    const first = page.locator("main .gl-section").first();
-    await expect(first.getByRole("heading", { level: 2 })).toHaveText("Needs your attention");
-    await expect(first).toContainText("Lesson 2.4: Submit the Website Brief and Structure for Review");
-    await expect(first).toContainText("Add the booking journey.");
-    await expect(first.getByRole("link", { name: "Resubmit Lesson 2.4" })).toHaveAttribute("href", "/work/2-4");
-    await expect(page.getByText("Nothing is waiting on your supervisor.")).toBeVisible();
-    expect(await axe(page)).toEqual([]);
+    await page.goto("/work");
+    const archive = page.getByRole("region", { name: "Version 1 archive" });
+    await expect(archive.getByRole("link")).toHaveText(["Version 1 work and review decisions", "Version 1 syllabus and lessons", "Version 1 Toolkit"]);
+    await archive.getByRole("link", { name: "Version 1 work and review decisions" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Version 1 work");
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "My work" })).toHaveAttribute("aria-current", "true");
   });
 
   test("Settings: name, text size and reduced motion apply on every page and persist", async ({ page }) => {
@@ -120,7 +139,7 @@ test.describe.serial("first visit, Home and Settings", () => {
     // Larger text must never push a page sideways.
     for (const width of [320, 390, 720]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const route of ["/home", "/syllabus", "/day/3", "/lesson/1-1#section-1", "/lesson/2-4/submit", "/work/2-4", "/toolkit/statuses", "/welcome?step=4", "/settings"]) {
+      for (const route of ["/home", "/modules", "/modules/1", "/modules/1/1-2", "/modules/1/record", "/work", "/syllabus", "/day/3", "/lesson/1-1#section-1", "/lesson/2-4/submit", "/work/2-4", "/toolkit/statuses", "/welcome?step=4", "/settings"]) {
         await page.goto(route);
         await expect(page.locator("main h1")).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${route} at ${width}px`).toBeLessThanOrEqual(0);
@@ -186,7 +205,26 @@ test.describe("Help", () => {
   test("/help is the same help as its own page, with h2 sections", async ({ page }) => {
     await page.goto("/help");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Help");
-    await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Search the Toolkit", "Where am I?", "Statuses explained", "Common setup problems", "Contact your supervisor", "New to Genie Lab?"]);
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Where am I?", "Saving and submitting", "Common setup problems", "Contact your supervisor", "New to Genie Lab?"]);
+    await expect(page.locator("main")).toContainText("You are on Module 1 of 11: Run a website and make your first change.");
+    await expect(page.locator("main")).not.toContainText(/\bDay \d/);
+  });
+
+  test("on a module lesson it names the module and lesson, and copies them", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/modules/1/1-2");
+    await page.getByRole("banner").getByRole("button", { name: "Help" }).click();
+    const drawer = page.getByRole("dialog", { name: "Help" });
+    await expect(drawer).toContainText("Module 1 · Lesson 1.2: Open and run the project.");
+    await expect(drawer.getByRole("heading", { name: "Search the Toolkit" })).toHaveCount(0);
+    await expect(drawer).toContainText("Select Submit answers once, in the module's last lesson.");
+    await expect(drawer.getByRole("link", { name: "Open and run the project" })).toHaveAttribute("href", "/modules/1/1-2");
+    await drawer.getByRole("button", { name: "Copy module and lesson" }).click();
+    await expect(drawer.getByRole("status").filter({ hasText: "Copied" })).toBeVisible();
+    const clip = await page.evaluate(() => navigator.clipboard.readText());
+    expect(clip).toContain("Genie Lab · Module 1 · Lesson 1.2: Open and run the project");
+    expect(clip).toContain("/modules/1/1-2");
+    expect(await axe(page)).toEqual([]);
   });
 });
 
@@ -229,7 +267,7 @@ test.describe("Toolkit", () => {
 });
 
 test.describe("layout and accessibility", () => {
-  for (const route of ["/home", "/welcome", "/welcome?step=4", "/help", "/settings", "/toolkit/prompts", "/toolkit/commands", "/toolkit/templates", "/toolkit/glossary", "/toolkit/project-kit", "/toolkit/statuses"]) {
+  for (const route of ["/home", "/modules", "/modules/1", "/modules/1/1-1", "/modules/1/1-4", "/modules/1/record", "/work", "/welcome", "/welcome?step=4", "/help", "/settings", "/toolkit/prompts", "/toolkit/commands", "/toolkit/templates", "/toolkit/glossary", "/toolkit/project-kit", "/toolkit/statuses"]) {
     for (const width of [320, 390, 720, 1024, 1280]) {
       test(`${route} at ${width}px: no sideways scrolling and no axe violations`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });

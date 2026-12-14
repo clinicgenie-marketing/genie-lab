@@ -2,6 +2,8 @@
 
 Exported 15 November 2026 from the plan doc "Genie Lab: IA and User Flows". The doc's two diagrams (the sitemap and the daily loop) are written out here as text.
 
+> **Version 2 (12 December 2026).** The learner journey now follows `INTERN_ONBOARDING_V2.md`: Home, Modules and My work, with 11 self-paced modules, one practical record per module and an admin view of submitted answers. See `docs/DECISIONS.md`, decisions 18 to 26, and the README. The plan below describes the Version 1 programme, which is kept as an archive under My work.
+
 ## Summary
 
 The platform borrows Codecademy's rhythm (a syllabus, a home base that says "continue", and a lesson screen with instructions beside the work), but the hands-on work happens in the intern's own VS Code workspace, with Claude Code in its terminal. So the lesson screen is a reading pane plus a task panel, not a code editor. Knowledge checks are multiple choice and marked instantly. Supervisors review practical work outside the platform, and interns record their decisions in it.

@@ -57,6 +57,18 @@ export function DayChip({ access }: { access: DayAccess }) {
   return <Badge className={`ob-badge gl-badge gl-chip gl-chip--${access}`} icon={d.icon} label={d.label} />;
 }
 
+const MODULE: Record<"locked" | "open" | "complete", { label: string; icon: LucideIcon; chip: DayAccess }> = {
+  locked: { label: "Locked", icon: Lock, chip: "locked" },
+  open: { label: "Open", icon: LockOpen, chip: "open" },
+  complete: { label: "Complete", icon: Check, chip: "done" },
+};
+
+/** Version 2 module access: opens when the module before it is submitted. Same treatment as day access. */
+export function ModuleChip({ state }: { state: "locked" | "open" | "complete" }) {
+  const m = MODULE[state];
+  return <Badge className={`ob-badge gl-badge gl-chip gl-chip--${m.chip}`} icon={m.icon} label={m.label} />;
+}
+
 /** Availability, a separate dimension: a lesson whose file is missing. Never "Locked". */
 export function ComingSoonBadge() {
   return <Badge className="ob-badge gl-badge ob-badge--soon" icon={Clock} label="Coming soon" />;

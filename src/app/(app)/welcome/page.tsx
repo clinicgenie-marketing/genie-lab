@@ -1,23 +1,21 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { allReviewPoints } from "@/lib/config";
-import { days, platform } from "@/lib/content/curriculum";
-import { getProgrammeView } from "@/lib/programme";
+import { platform } from "@/lib/content/curriculum";
+import { getV2Lesson, lessonHref } from "@/lib/v2/curriculum";
+import { getMyCourse } from "@/lib/v2/course";
 import { Inlines } from "@/components/content/Inlines";
 import { WelcomeAction } from "./WelcomeActions";
 
 export const metadata = { title: "Welcome" };
 
-const STEPS = ["What you will build", "How a lesson works", "How review works", "Get set up for Day 1"] as const;
+const STEPS = ["What you will build", "How a lesson works", "How your answers are saved", "Get set up for Module 1"] as const;
 
 export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ step?: string }> }) {
   await connection();
   const requested = Number((await searchParams).step ?? "1");
   const step = Number.isInteger(requested) && requested >= 1 && requested <= STEPS.length ? requested : 1;
-  const view = await getProgrammeView();
-  const day1 = view.days[0]!;
-  const firstLesson = day1.lessons[0]!;
-  const day1Open = day1.access !== "locked";
+  const { view, next } = await getMyCourse();
+  const module1 = view.modules[0]!;
 
   return (
     <div className="gl-welcome">
@@ -49,12 +47,12 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
         {step === 1 ? (
           <div className="gl-prose">
             <p>
-              Over {days.length} days, one unit a day, you will build a website for Saffron Wellness Clinic, a fictional practice client. Each day has {day1.lessons.length} lessons.
+              You will build a website for Saffron Wellness Clinic, a fictional practice client, in VS Code with Claude Code and a browser. The course has {view.moduleCount} modules of four lessons each, and you work through them at your own pace.
             </p>
             <ol>
-              {days.map((d) => (
-                <li key={d.n}>
-                  Day {d.n}: {d.title}
+              {view.modules.map((m) => (
+                <li key={m.n}>
+                  Module {m.n}: {m.title}
                 </li>
               ))}
             </ol>
@@ -63,41 +61,40 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
 
         {step === 2 ? (
           <div className="gl-prose">
-            <p>Every lesson follows the same four steps. Keep Genie Lab in one half of your screen and VS Code in the other.</p>
+            <p>Every lesson has the same parts. Keep Genie Lab in one half of your screen and VS Code in the other.</p>
             <ol>
-              <li>Read the lesson here, one section at a time.</li>
-              <li>Do the work in VS Code, with Claude Code in its terminal. Prompts and commands have a Copy button.</li>
-              <li>Hand in evidence with Submit evidence.</li>
-              <li>Check your understanding with the knowledge check.</li>
+              <li>Read the outcome and the starting materials, and the worked example where there is one.</li>
+              <li>Follow the practical steps on the practice website, in VS Code and your browser.</li>
+              <li>Use the self-check to confirm what you can see for yourself. Only you can see your ticks.</li>
+              <li>Add what you found to the module&apos;s record.</li>
             </ol>
-            <p>Your place and your ticked steps are saved as you go, so Continue on Home always takes you back.</p>
+            <p>A lesson that is only a demonstration to read ends with Mark as read instead of a record.</p>
           </div>
         ) : null}
 
         {step === 3 ? (
           <div className="gl-prose">
-            <p>
-              {allReviewPoints.length} lessons are review points. At each one you send your supervisor a read-only link to your evidence. They accept it or ask for changes outside Genie Lab, and you record their decision in My work.
-            </p>
-            <p>Recording a decision never changes whether a lesson is complete. If changes are requested, you fix the work and resubmit; every earlier version is kept.</p>
-            <p>New days open on the calendar, so you carry on while a review is pending.</p>
+            <p>Each module has one practical record, which you build up across its lessons. It saves as you type, as a private draft that only you can see.</p>
+            <p>In the module&apos;s last lesson you review the whole record and select Submit answers, once. Your supervisor can then read your answers, and the next module opens straight away. Nobody needs to approve them first.</p>
+            <p>If a save fails, your answers stay on the page and you can try again. Continue learning on Home always takes you back to where you were.</p>
           </div>
         ) : null}
 
         {step === 4 ? (
           <div className="gl-prose">
-            <p>Day 1&apos;s lessons ask for these materials:</p>
+            <p>Module 1&apos;s lessons ask for these materials:</p>
             <dl className="gl-needs">
-              {day1.lessons.map((l) => (
-                <div key={l.id} className="gl-needs__item">
-                  <dt className="t-label-meta">
-                    Lesson {l.id}: {l.title}
-                  </dt>
-                  <dd className="ob-p">
-                    <Inlines nodes={l.requiredMaterials} />
-                  </dd>
-                </div>
-              ))}
+              {module1.lessons.map((l) => {
+                const full = getV2Lesson(l.id);
+                return (
+                  <div key={l.id} className="gl-needs__item">
+                    <dt className="t-label-meta">
+                      Lesson {l.id}: {l.title}
+                    </dt>
+                    <dd className="ob-p">{full ? <Inlines nodes={full.startingMaterials} /> : "Not published yet."}</dd>
+                  </div>
+                );
+              })}
             </dl>
           </div>
         ) : null}
@@ -114,8 +111,8 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
             <Link className="ob-btn ob-btn--primary ob-btn--large" href={`/welcome?step=${step + 1}`}>
               Next
             </Link>
-          ) : day1Open ? (
-            <WelcomeAction href={`/lesson/${firstLesson.slug}`} label={`Start Lesson ${firstLesson.id}`} variant="primary" />
+          ) : next.kind === "lesson" ? (
+            <WelcomeAction href={lessonHref(next.lesson)} label={`${next.action === "start" ? "Start" : "Continue"} Lesson ${next.lesson.id}`} variant="primary" />
           ) : (
             <WelcomeAction href="/home" label="Go to Home" variant="primary" />
           )}
@@ -126,8 +123,6 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
         <p className="ob-p">
           <WelcomeAction href="/home" label="Skip tour" variant="tertiary" />
         </p>
-      ) : !day1Open ? (
-        <p className="ob-p ob-secondary">Day 1 opens once your cohort&apos;s start date is confirmed. You can reopen this tour from Help at any time.</p>
       ) : (
         <p className="ob-p ob-secondary">You can reopen this tour from Help at any time.</p>
       )}

@@ -14,12 +14,12 @@ import { OutlineButton, SectionProgress } from "./lesson/LessonBarControls";
 export function LessonBar({ lesson }: { lesson: LessonRef }) {
   const dayHref = `/day/${lesson.day}`;
   return (
-    <header className="ob-topbar gl-lessonbar" data-surface="dark">
-      <Link className="ob-btn ob-btn--on-dark gl-lessonbar__back" href={dayHref}>
+    <header className="ob-topbar gl-lessonbar">
+      <Link className="ob-btn gl-barbtn gl-lessonbar__back" href={dayHref}>
         <ArrowLeft size={20} aria-hidden="true" focusable="false" />
         Day {lesson.day}
       </Link>
-      <nav className="ob-crumbs gl-crumbs--dark gl-lessonbar__crumbs" aria-label="Breadcrumb">
+      <nav className="ob-crumbs gl-lessonbar__crumbs" aria-label="Breadcrumb">
         <ol>
           <li>
             <Link href="/syllabus">Syllabus</Link>

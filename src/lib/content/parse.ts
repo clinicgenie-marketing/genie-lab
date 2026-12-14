@@ -75,11 +75,11 @@ export function segmentPlaceholders(value: string): Segment[] {
 
 // ---------- Converters ----------
 
-type Ctx = { id: string };
+export type Ctx = { id: string };
 
 const lineOf = (node: Nodes) => node.position?.start.line;
 
-function toInlines(nodes: PhrasingContent[], ctx: Ctx): Inline[] {
+export function toInlines(nodes: PhrasingContent[], ctx: Ctx): Inline[] {
   return nodes.map((n): Inline => {
     switch (n.type) {
       case "text":
@@ -115,7 +115,7 @@ function toCode(node: Extract<RootContent, { type: "code" }>, ctx: Ctx): CodeBlo
   return block;
 }
 
-function toBlocks(nodes: RootContent[], ctx: Ctx): Block[] {
+export function toBlocks(nodes: RootContent[], ctx: Ctx): Block[] {
   return nodes.map((n): Block => {
     switch (n.type) {
       case "paragraph":
@@ -156,7 +156,7 @@ function toBlocks(nodes: RootContent[], ctx: Ctx): Block[] {
 
 export { inlineText };
 
-function phrasingText(nodes: PhrasingContent[]): string {
+export function phrasingText(nodes: PhrasingContent[]): string {
   return nodes.map((n) => ("value" in n ? n.value : "children" in n ? phrasingText(n.children as PhrasingContent[]) : "")).join("");
 }
 
@@ -176,7 +176,7 @@ type RawSection = { number: number; title: string; nodes: RootContent[]; line?: 
 const PREAMBLE_FIELDS = { "Prerequisites:": "prerequisites", "Required materials:": "requiredMaterials", "Your output:": "yourOutput" } as const;
 
 /** "**Label:** text" becomes the text after the label, without its leading space. */
-function labelledParagraph(node: Extract<RootContent, { type: "paragraph" }>, ctx: Ctx): { label: string; content: Inline[] } | null {
+export function labelledParagraph(node: Extract<RootContent, { type: "paragraph" }>, ctx: Ctx): { label: string; content: Inline[] } | null {
   const [first, ...rest] = node.children;
   if (!first || first.type !== "strong") return null;
   const label = phrasingText(first.children).trim();
@@ -190,14 +190,14 @@ function labelledParagraph(node: Extract<RootContent, { type: "paragraph" }>, ct
   return { label, content };
 }
 
-function splitAroundOne(nodes: RootContent[], match: (n: RootContent) => boolean, ctx: Ctx, what: string, line?: number) {
+export function splitAroundOne(nodes: RootContent[], match: (n: RootContent) => boolean, ctx: Ctx, what: string, line?: number) {
   const idx = nodes.flatMap((n, i) => (match(n) ? [i] : []));
   if (idx.length !== 1) throw new ContentError(ctx.id, `expected exactly one ${what}, found ${idx.length}`, line);
   const i = idx[0]!;
   return { before: nodes.slice(0, i), list: nodes[i] as Extract<RootContent, { type: "list" }>, after: nodes.slice(i + 1) };
 }
 
-function checkItems(list: Extract<RootContent, { type: "list" }>, prefix: string, ctx: Ctx): CheckItem[] {
+export function checkItems(list: Extract<RootContent, { type: "list" }>, prefix: string, ctx: Ctx): CheckItem[] {
   return list.children.map((li, i) => ({ id: `${prefix}${i + 1}`, children: toBlocks(li.children, ctx) }));
 }
 
@@ -243,7 +243,7 @@ function parseKnowledgeCheck(s: RawSection, ctx: Ctx): KnowledgeCheckPart {
   };
 }
 
-function countCode(blocks: Block[], counts: CodeCounts) {
+export function countCode(blocks: Block[], counts: CodeCounts) {
   for (const b of blocks) {
     if (b.type === "code") counts[b.kind] += 1;
     else if (b.type === "list") for (const li of b.items) countCode(li.children, counts);

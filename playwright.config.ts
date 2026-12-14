@@ -18,6 +18,13 @@ export const FLOW_PORT = 3104;
  * Postgres. Runs only when E2E_DATABASE_URL is set; otherwise the account tests are skipped.
  */
 export const DB_PORT = 3105;
+/**
+ * Seventh server for Version 2: fresh data. Its dates only open days in the Version 1 archive. GENIE_LAB_DEV_SWITCH lets each
+ * browser context say who it is with a cookie, so one server serves several learners and an
+ * admin and the tests can show what each of them can and cannot see.
+ */
+export const V2_PORT = 3106;
+export const V2_DATA_DIR = ".data/e2e-v2";
 const e2eDatabaseUrl = process.env.E2E_DATABASE_URL;
 
 export default defineConfig({
@@ -72,6 +79,13 @@ export default defineConfig({
         GENIE_LAB_DATA_DIR: ".data/e2e-flow",
         GENIE_LAB_KNOWLEDGE_CHECKS_DIR: "tests/fixtures/knowledge-checks",
       },
+    },
+    {
+      command: `rm -rf ${V2_DATA_DIR} && npx next start -p ${V2_PORT}`,
+      url: `http://localhost:${V2_PORT}/home`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      env: { GENIE_LAB_DEV: "1", GENIE_LAB_DEV_SWITCH: "1", GENIE_LAB_DEV_COHORT_START: "2026-11-16", GENIE_LAB_DEV_TODAY: "2026-11-18", GENIE_LAB_DATA_DIR: V2_DATA_DIR },
     },
     ...(e2eDatabaseUrl
       ? [

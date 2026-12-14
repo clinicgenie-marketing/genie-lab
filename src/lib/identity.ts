@@ -1,5 +1,5 @@
 /** Who is signed in, and how they want things shown. Server-side only. */
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { auth, initials, type Intern } from "./platform/auth";
 import { isDatabaseMode } from "./platform/db";
 import { defaultSettings, type Settings } from "./platform/settings";
@@ -22,4 +22,18 @@ export async function requireIntern(): Promise<void> {
   const { headers } = await import("next/headers");
   const path = (await headers()).get("x-genie-path") ?? "/";
   redirect(`/sign-in?next=${encodeURIComponent(path)}`);
+}
+
+/**
+ * For admin pages and reads: the signed-in admin, or the page does not exist. A signed-in
+ * learner gets "not found", so the admin views are not revealed to them.
+ */
+export async function requireAdmin(): Promise<Intern> {
+  const intern = await auth.getCurrentIntern();
+  if (!intern) {
+    await requireIntern();
+    notFound();
+  }
+  if (intern.role !== "admin") notFound();
+  return intern;
 }

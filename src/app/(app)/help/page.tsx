@@ -10,7 +10,7 @@ export default async function HelpPage() {
   await connection();
   return (
     <div className="gl-narrow">
-      <PageHeader title="Help" lead="Find a prompt or term, check where you are, or get in touch with your supervisor." />
+      <PageHeader title="Help" lead="Check where you are, how saving and submitting work, or get in touch with your supervisor." />
       <HelpContent data={await getHelpData()} headingLevel={2} />
     </div>
   );

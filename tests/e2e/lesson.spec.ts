@@ -8,6 +8,8 @@ import { expect, test, type Page } from "@playwright/test";
 const WIDTHS = [320, 360, 390, 720, 768, 1024, 1280, 1440];
 
 async function axe(page: Page) {
+  // Overlays fade in, so wait for running animations to finish: contrast is only meaningful once they have settled.
+  await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))), new Promise((r) => setTimeout(r, 1000))]));
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   return r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }

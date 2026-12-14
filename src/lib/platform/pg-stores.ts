@@ -9,6 +9,7 @@ import { checkFile, cleanFileName } from "../evidence-rules";
 import { withInternLock } from "./db";
 import { FileRefSchema, FileRefusedError, type FileRef, type FileStorage } from "./files";
 import { LessonProgressSchema, type LessonProgress, type ProgressStore } from "./progress";
+import { checkedNext, ModuleRecordSchema, RecordSubmissionSchema, type ModuleRecord, type RecordChange, type RecordStore, type SharedRecord } from "./records";
 import { defaultSettings, SettingsSchema, type Settings, type SettingsStore } from "./settings";
 import { emptyWork, WorkSchema, type Share, type Work, type WorkStore } from "./work";
 
@@ -74,6 +75,52 @@ export class PgWorkStore implements WorkStore {
     if (!internId) return null;
     const share = (await this.get(internId)).shares.find((s) => s.token === token && !s.revokedAt);
     return share ? { internId, share } : null;
+  }
+}
+
+const SharedRow = z.object({ module: z.number().int(), read: z.record(z.string(), z.string()).nullable(), submission: RecordSubmissionSchema.nullable(), updated_at: z.date() });
+
+export class PgRecordStore implements RecordStore {
+  constructor(private readonly db: Pool) {}
+
+  async list(internId: string, curriculum: string): Promise<ModuleRecord[]> {
+    const { rows } = await this.db.query<{ data: unknown }>("select data from genie_module_records where intern_id = $1 and curriculum = $2 order by module", [internId, curriculum]);
+    return rows.map((r) => ModuleRecordSchema.parse(r.data));
+  }
+
+  update<R>(internId: string, curriculum: string, module: number, change: (current: ModuleRecord | undefined) => RecordChange<R>): Promise<R> {
+    return withInternLock(this.db, internId, async (c) => {
+      const { rows } = await c.query<{ data: unknown }>("select data from genie_module_records where intern_id = $1 and curriculum = $2 and module = $3", [internId, curriculum, module]);
+      const current = rows[0] ? ModuleRecordSchema.parse(rows[0].data) : undefined;
+      const { next, result } = change(current);
+      if (!next) return result;
+      const valid = checkedNext(current, next, curriculum, module);
+      // submitted_at is written once: a later write keeps the time already stored.
+      await c.query(
+        `insert into genie_module_records (intern_id, curriculum, module, data, submitted_at, updated_at) values ($1, $2, $3, $4, $5, now())
+         on conflict (intern_id, curriculum, module) do update
+           set data = excluded.data, submitted_at = coalesce(genie_module_records.submitted_at, excluded.submitted_at), updated_at = now()`,
+        [internId, curriculum, module, JSON.stringify(valid), valid.submission?.submittedAt ?? null],
+      );
+      return result;
+    });
+  }
+
+  /** Selects only what an admin may see. The draft and the self-check ticks are never read. */
+  async listShared(internId: string, curriculum: string): Promise<SharedRecord[]> {
+    const { rows } = await this.db.query(
+      "select module, data->'read' as read, data->'submission' as submission, updated_at from genie_module_records where intern_id = $1 and curriculum = $2 order by module",
+      [internId, curriculum],
+    );
+    return rows.map((raw) => {
+      const r = SharedRow.parse(raw);
+      return { curriculum, module: r.module, read: r.read ?? {}, submission: r.submission, updatedAt: r.updated_at.toISOString() };
+    });
+  }
+
+  async activity(curriculum: string): Promise<Map<string, string>> {
+    const { rows } = await this.db.query<{ intern_id: string; latest: Date }>("select intern_id, max(updated_at) as latest from genie_module_records where curriculum = $1 group by intern_id", [curriculum]);
+    return new Map(rows.map((r) => [r.intern_id, r.latest.toISOString()]));
   }
 }
 

@@ -1,0 +1,1134 @@
+{
+  "curriculum_version": "v2",
+  "title": "Genie Lab: build a practice website with Claude Code",
+  "practice_client": "Saffron Wellness Clinic (fictional)",
+  "status": "Version 2. All 11 modules locked.",
+  "source": "INTERN_ONBOARDING_V2.md",
+  "language": "en-GB",
+  "modules": [
+    {
+      "module": 1,
+      "title": "Run a website and make your first change",
+      "outcome": "Open a supplied project, change one heading and verify what changed.",
+      "image": {
+        "thumb": "images/module-01-thumb.webp",
+        "cover": "images/module-01-cover.webp",
+        "alt": "A developer studies code in an editor on a large monitor, with a website open in a browser on the laptop below it.",
+        "credit": "Photo by Sarah Pflug from Burst",
+        "source": "https://www.shopify.com/stock-photos/photos/developer-reviewing-javascript",
+        "licence": "Burst Some Rights Reserved"
+      },
+      "record": {
+        "title": "First change record",
+        "fields": [
+          {
+            "id": "startup",
+            "lesson": "1.2",
+            "label": "Which startup command did you run, and at which address did the local preview open?",
+            "help": "Copy the command from the project's README and the address from your terminal.",
+            "kind": "short"
+          },
+          {
+            "id": "hero-source",
+            "lesson": "1.3",
+            "label": "How do the hero heading's words reach the page?",
+            "help": "Name the content file or component that holds the words, and the file that puts them on the page.",
+            "kind": "long"
+          },
+          {
+            "id": "instruction",
+            "lesson": "1.4",
+            "label": "What instruction did you give Claude, and where did the heading change?",
+            "kind": "long"
+          },
+          {
+            "id": "checks",
+            "lesson": "1.4",
+            "label": "What did you check in the browser and Git diff, and did you find anything unexpected?",
+            "kind": "long"
+          },
+          {
+            "id": "checkpoint",
+            "lesson": "1.4",
+            "label": "Which Git checkpoint did you save, and which files does it include?",
+            "help": "Give the commit identifier from git log and account for every file in it.",
+            "kind": "long"
+          }
+        ]
+      },
+      "lessons": [
+        {
+          "id": "1.1",
+          "order": 1,
+          "title": "See the workflow once",
+          "file": "lessons/lesson-1.1.md",
+          "kind": "reading"
+        },
+        {
+          "id": "1.2",
+          "order": 2,
+          "title": "Open and run the project",
+          "file": "lessons/lesson-1.2.md",
+          "kind": "practical"
+        },
+        {
+          "id": "1.3",
+          "order": 3,
+          "title": "Find the hero before editing",
+          "file": "lessons/lesson-1.3.md",
+          "kind": "practical"
+        },
+        {
+          "id": "1.4",
+          "order": 4,
+          "title": "Make one verified change",
+          "file": "lessons/lesson-1.4.md",
+          "kind": "practical"
+        }
+      ]
+    },
+    {
+      "module": 2,
+      "title": "Turn a brief into a website plan",
+      "outcome": "Plan the same practice website around a visitor's goal.",
+      "image": {
+        "thumb": "images/module-02-thumb.webp",
+        "cover": "images/module-02-cover.webp",
+        "alt": "Hand-drawn page wireframes linked by arrows on a wooden desk, beside glasses, a sticky note, a pen and a cup of coffee.",
+        "credit": "Photo by Sarah Pflug from Burst",
+        "source": "https://www.shopify.com/stock-photos/photos/designers-desk-with-coffee-and-wireframes",
+        "licence": "Burst Some Rights Reserved"
+      },
+      "record": {
+        "title": "Website plan",
+        "fields": [
+          {
+            "id": "audience-statement",
+            "lesson": "2.1",
+            "label": "Audience statement",
+            "help": "The business goal, the visitor and their primary action. Quote the wording in the brief that supports each one, and flag anything you are genuinely unsure about.",
+            "kind": "long"
+          },
+          {
+            "id": "reference-choices",
+            "lesson": "2.2",
+            "label": "Reference choices",
+            "help": "Two references, one useful idea from each, and how each idea serves this visitor.",
+            "kind": "long"
+          },
+          {
+            "id": "sitemap",
+            "lesson": "2.3",
+            "label": "Sitemap",
+            "help": "One page per line, with its purpose.",
+            "kind": "long"
+          },
+          {
+            "id": "journey",
+            "lesson": "2.3",
+            "label": "Journey",
+            "help": "A route such as Home → Services → Location. For each step, give the link the visitor follows and how the destination serves their goal.",
+            "kind": "long"
+          },
+          {
+            "id": "homepage-outline",
+            "lesson": "2.4",
+            "label": "Homepage outline",
+            "help": "One line per section, in order: the section, the visitor question it answers and the copy or asset it needs.",
+            "kind": "long"
+          },
+          {
+            "id": "selected-section",
+            "lesson": "2.4",
+            "label": "Selected section",
+            "help": "The one homepage section you will design in Module 3.",
+            "kind": "short"
+          }
+        ]
+      },
+      "carry_forward": [
+        {
+          "lesson": "2.1",
+          "from_module": 1,
+          "fields": [
+            "startup"
+          ],
+          "note": "Module 2 plans the same practice website. Start it with this command so you can look at the current website while you read the brief."
+        }
+      ],
+      "lessons": [
+        {
+          "id": "2.1",
+          "order": 1,
+          "title": "Understand the brief",
+          "file": "lessons/lesson-2.1.md",
+          "kind": "practical"
+        },
+        {
+          "id": "2.2",
+          "order": 2,
+          "title": "Choose useful references",
+          "file": "lessons/lesson-2.2.md",
+          "kind": "practical"
+        },
+        {
+          "id": "2.3",
+          "order": 3,
+          "title": "Map the pages and journey",
+          "file": "lessons/lesson-2.3.md",
+          "kind": "practical"
+        },
+        {
+          "id": "2.4",
+          "order": 4,
+          "title": "Outline the homepage",
+          "file": "lessons/lesson-2.4.md",
+          "kind": "practical"
+        }
+      ]
+    },
+    {
+      "module": 3,
+      "title": "Turn a section plan into a design direction",
+      "outcome": "Develop one section from its brief into a reference someone can build.",
+      "image": {
+        "thumb": "images/module-03-thumb.webp",
+        "cover": "images/module-03-cover.webp",
+        "alt": "A designer compares hand-drawn layout sketches laid out on a desk next to an open laptop.",
+        "credit": "Photo by Sarah Pflug from Burst",
+        "source": "https://www.shopify.com/stock-photos/photos/female-designer-reviewing-web-wireframes",
+        "licence": "Burst Some Rights Reserved"
+      },
+      "record": {
+        "title": "Section design record",
+        "outcome_label": "Selected design direction",
+        "fields": [
+          {
+            "id": "section-brief",
+            "lesson": "3.1",
+            "label": "Section brief",
+            "help": "The copy, imagery, action and brand rules for the section, and the decisions that are yours to make.",
+            "kind": "long"
+          },
+          {
+            "id": "options",
+            "lesson": "3.2",
+            "label": "Options",
+            "help": "The two layouts you explored with the same copy and imagery, and what the visitor sees first in each.",
+            "kind": "long"
+          },
+          {
+            "id": "rationale",
+            "lesson": "3.2",
+            "label": "Rationale",
+            "help": "Which layout you selected, and why.",
+            "kind": "long"
+          },
+          {
+            "id": "mockup-reference",
+            "lesson": "3.3",
+            "label": "Mock-up reference",
+            "help": "Where the mock-up is saved: a file path in the project, or a link.",
+            "kind": "short"
+          },
+          {
+            "id": "revision",
+            "lesson": "3.3",
+            "label": "Revision",
+            "help": "The revision instruction as you gave it, and what differs between the two versions.",
+            "kind": "long"
+          },
+          {
+            "id": "build-notes",
+            "lesson": "3.4",
+            "label": "Build notes",
+            "help": "Layout, copy, assets, CTA, mobile reading order, interactions and open decisions.",
+            "kind": "long"
+          }
+        ]
+      },
+      "carry_forward": [
+        {
+          "lesson": "3.1",
+          "from_module": 2,
+          "fields": [
+            "selected-section",
+            "homepage-outline",
+            "audience-statement"
+          ],
+          "note": "Start from the section you chose in Module 2. Your outline says which visitor question it answers."
+        }
+      ],
+      "lessons": [
+        {
+          "id": "3.1",
+          "order": 1,
+          "title": "Write the section brief",
+          "file": "lessons/lesson-3.1.md",
+          "kind": "practical"
+        },
+        {
+          "id": "3.2",
+          "order": 2,
+          "title": "Explore two layouts",
+          "file": "lessons/lesson-3.2.md",
+          "kind": "practical"
+        },
+        {
+          "id": "3.3",
+          "order": 3,
+          "title": "Create and refine a mock-up",
+          "file": "lessons/lesson-3.3.md",
+          "kind": "practical"
+        },
+        {
+          "id": "3.4",
+          "order": 4,
+          "title": "Record the selected direction",
+          "file": "lessons/lesson-3.4.md",
+          "kind": "practical"
+        }
+      ]
+    },
+    {
+      "module": 4,
+      "title": "Prepare the project and write the build prompt",
+      "outcome": "Turn the design into a scoped instruction grounded in the actual project.",
+      "image": {
+        "thumb": "images/module-04-thumb.webp",
+        "cover": "images/module-04-cover.webp",
+        "alt": "A woman reads from her laptop while writing notes in a notebook.",
+        "credit": "Photo by Laura BC from Burst",
+        "source": "https://www.shopify.com/stock-photos/photos/person-sits-in-front-of-a-laptop-and-takes-notes",
+        "licence": "Burst Some Rights Reserved"
+      },
+      "record": {
+        "title": "Build prompt record",
+        "fields": [
+          {
+            "id": "project-paths",
+            "lesson": "4.1",
+            "label": "Project paths",
+            "help": "The paths of the page, section, styles and assets, and each shared component with its other uses.",
+            "kind": "long"
+          },
+          {
+            "id": "instruction-sources",
+            "lesson": "4.2",
+            "label": "Applicable instructions",
+            "help": "For each decision, the requirement, architecture note, rule or task behind it, and any guidance that conflicts.",
+            "kind": "long"
+          },
+          {
+            "id": "design-reference",
+            "lesson": "4.3",
+            "label": "Design reference",
+            "help": "The paths or attachments for the selected design, exact copy, image and mobile notes. Open each one to check it is accessible.",
+            "kind": "long"
+          },
+          {
+            "id": "checked-prompt",
+            "lesson": "4.4",
+            "label": "Checked prompt",
+            "help": "The prompt as you sent it, after you corrected any misunderstanding in Claude's plan.",
+            "kind": "long"
+          },
+          {
+            "id": "claude-understanding",
+            "lesson": "4.4",
+            "label": "What did Claude understand correctly, and what did you clarify?",
+            "kind": "long"
+          }
+        ]
+      },
+      "carry_forward": [
+        {
+          "lesson": "4.1",
+          "from_module": 2,
+          "fields": [
+            "selected-section"
+          ],
+          "note": "This is the section to find in the project."
+        },
+        {
+          "lesson": "4.3",
+          "from_module": 3,
+          "fields": [
+            "mockup-reference",
+            "build-notes"
+          ],
+          "note": "These are the references your prompt must point to. Check that each one still opens."
+        }
+      ],
+      "lessons": [
+        {
+          "id": "4.1",
+          "order": 1,
+          "title": "Inspect the project",
+          "file": "lessons/lesson-4.1.md",
+          "kind": "practical"
+        },
+        {
+          "id": "4.2",
+          "order": 2,
+          "title": "Find the applicable instructions",
+          "file": "lessons/lesson-4.2.md",
+          "kind": "practical"
+        },
+        {
+          "id": "4.3",
+          "order": 3,
+          "title": "Gather references",
+          "file": "lessons/lesson-4.3.md",
+          "kind": "practical"
+        },
+        {
+          "id": "4.4",
+          "order": 4,
+          "title": "Test the prompt",
+          "file": "lessons/lesson-4.4.md",
+          "kind": "practical"
+        }
+      ]
+    },
+    {
+      "module": 5,
+      "title": "Build, inspect and refine one section",
+      "outcome": "Translate the checked prompt into a verified Git checkpoint.",
+      "image": {
+        "thumb": "images/module-05-thumb.webp",
+        "cover": "images/module-05-cover.webp",
+        "alt": "A hand points at one part of a web page on a laptop screen.",
+        "credit": "Photo by Matthew Henry from Burst",
+        "source": "https://www.shopify.com/stock-photos/photos/man-pointing-at-laptop-screen-analytics",
+        "licence": "Burst Some Rights Reserved"
+      },
+      "record": {
+        "title": "Section build record",
+        "fields": [
+          {
+            "id": "baseline",
+            "lesson": "5.1",
+            "label": "Baseline and uncommitted work",
+            "help": "What the section looked like before the build, and any uncommitted work you found and what you did about it.",
+            "kind": "long"
+          },
+          {
+            "id": "comparison",
+            "lesson": "5.2",
+            "label": "Comparison with the reference",
+            "help": "Copy, crop, layout, CTA destination and mobile order: what matched and what differed.",
+            "kind": "long"
+          },
+          {
+            "id": "refinement",
+            "lesson": "5.3",
+            "label": "Refinement",
+            "help": "The difference you observed, where it was and the intended result. If the build already met the criteria, record the checks you ran instead.",
+            "kind": "long"
+          },
+          {
+            "id": "changed-files",
+            "lesson": "5.4",
+            "label": "Changed files and outstanding issues",
+            "help": "Account for every file in the diff, name the documented checks you ran and list anything still outstanding.",
+            "kind": "long"
+          },
+          {
+            "id": "desktop-mobile",
+            "lesson": "5.4",
+            "label": "What did you check on desktop and mobile, and what did you observe?",
+            "kind": "long"
+          },
+          {
+            "id": "correction-checkpoint",
+            "lesson": "5.4",
+            "label": "What correction did you make, if any, and which Git checkpoint contains the verified version?",
+            "kind": "long"
+          }
+        ]
+      },
+      "carry_forward": [
+        {
+          "lesson": "5.1",
+          "from_module": 4,
+          "fields": [
+            "checked-prompt",
+            "design-reference",
+            "project-paths"
+          ],
+          "note": "Run this prompt as you checked it. The references and paths are the ones Claude planned against."
+        }
+      ],
+      "lessons": [
+        {
+          "id": "5.1",
+          "order": 1,
+          "title": "Run the build prompt",
+          "file": "lessons/lesson-5.1.md",
+          "kind": "practical"
+        },
+        {
+          "id": "5.2",
+          "order": 2,
+          "title": "Compare the result",
+          "file": "lessons/lesson-5.2.md",
+          "kind": "practical"
+        },
+        {
+          "id": "5.3",
+          "order": 3,
+          "title": "Refine a discrepancy",
+          "file": "lessons/lesson-5.3.md",
+          "kind": "practical"
+        },
+        {
+          "id": "5.4",
+          "order": 4,
+          "title": "Save the checkpoint",
+          "file": "lessons/lesson-5.4.md",
+          "kind": "practical"
+        }
+      ]
+    },
+    {
+      "module": 6,
+      "title": "Build a coherent homepage",
+      "outcome": "Extend the verified section into a complete responsive homepage.",
+      "image": {
+        "thumb": "images/module-06-thumb.webp",
+        "cover": "images/module-06-cover.webp",
+        "alt": "A homepage with a large image, a heading and a button fills a laptop screen on a desk.",
+        "credit": "Photo by Shopify Partners from Burst",
+        "source": "https://www.shopify.com/stock-photos/photos/black-friday-online-store",
+        "licence": "Burst Some Rights Reserved"
+      },
+      "record": {
+        "title": "Homepage record",
+        "fields": [
+          {
+            "id": "remaining-work",
+            "lesson": "6.1",
+            "label": "Remaining work",
+            "help": "For each section still to build: its assets, references, reusable elements and dependencies.",
+            "kind": "long"
+          },
+          {
+            "id": "sections-built",
+            "lesson": "6.2",
+            "label": "Sections built",
+            "help": "Each section you built, and what you rechecked in existing sections after a shared style changed.",
+            "kind": "long"
+          },
+          {
+            "id": "page-review",
+            "lesson": "6.3",
+            "label": "Page review findings",
+            "help": "What you found scrolling the page in order on desktop and mobile: repeated introductions, gaps, image crops, transitions and competing actions. For a spacing issue, name both adjoining sections.",
+            "kind": "long"
+          },
+          {
+            "id": "pending-destinations",
+            "lesson": "6.4",
+            "label": "Pending destinations",
+            "help": "For each planned internal page: the link, its intended target and that the destination is pending.",
+            "kind": "long"
+          },
+          {
+            "id": "whole-page",
+            "lesson": "6.4",
+            "label": "What did the whole-page review reveal that was difficult to see in isolation?",
+            "kind": "long"
+          },
+          {
+            "id": "actions-verified",
+            "lesson": "6.4",
+            "label": "Which visitor actions did you verify, what is pending and which checkpoint contains the reviewed homepage?",
+            "kind": "long"
+          }
+        ]
+      },
+      "carry_forward": [
+        {
+          "lesson": "6.1",
+          "from_module": 2,
+          "fields": [
+            "homepage-outline"
+          ],
+          "note": "This is the outline to compare with what is built."
+        },
+        {
+          "lesson": "6.1",
+          "from_module": 5,
+          "fields": [
+            "correction-checkpoint",
+            "changed-files"
+          ],
+          "note": "This is the verified section the rest of the homepage builds on."
+        }
+      ],
+      "lessons": [
+        {
+          "id": "6.1",
+          "order": 1,
+          "title": "Map remaining work",
+          "file": "lessons/lesson-6.1.md",
+          "kind": "practical"
+        },
+        {
+          "id": "6.2",
+          "order": 2,
+          "title": "Build remaining sections",
+          "file": "lessons/lesson-6.2.md",
+          "kind": "practical"
+        },
+        {
+          "id": "6.3",
+          "order": 3,
+          "title": "Review the page in sequence",
+          "file": "lessons/lesson-6.3.md",
+          "kind": "practical"
+        },
+        {
+          "id": "6.4",
+          "order": 4,
+          "title": "Test the journey",
+          "file": "lessons/lesson-6.4.md",
+          "kind": "practical"
+        }
+      ]
+    },
+    {
+      "module": 7,
+      "title": "Build supporting pages and test a visitor journey",
+      "outcome": "Enable one complete visitor journey beyond the homepage.",
+      "image": {
+        "thumb": "images/module-07-thumb.webp",
+        "cover": "images/module-07-cover.webp",
+        "alt": "A designer draws with an orange marker above a row of page wireframes pinned to a wall.",
+        "credit": "Photo by Sarah Pflug from Burst",
+        "source": "https://www.shopify.com/stock-photos/photos/making-changes-to-mobile-app-wireframes",
+        "licence": "Burst Some Rights Reserved"
+      },
+      "record": {
+        "title": "Visitor journey record",
+        "fields": [
+          {
+            "id": "journey-map",
+            "lesson": "7.1",
+            "label": "Journey map",
+            "help": "For each page in the journey: its purpose, the inputs it needs and the visitor's next action.",
+            "kind": "long"
+          },
+          {
+            "id": "first-page",
+            "lesson": "7.2",
+            "label": "First supporting page",
+            "help": "The page you built, the shared layout elements you reused, and how its heading, content and action fulfil the incoming link's promise.",
+            "kind": "long"
+          },
+          {
+            "id": "shared-and-specific",
+            "lesson": "7.3",
+            "label": "Common components and page-specific content",
+            "help": "What you separated, the long heading or optional section you tested, and each page's destination.",
+            "kind": "long"
+          },
+          {
+            "id": "links-followed",
+            "lesson": "7.4",
+            "label": "Which links did you follow and what confirmed that the visitor reached their goal on both layouts?",
+            "kind": "long"
+          },
+          {
+            "id": "reuse-check",
+            "lesson": "7.4",
+            "label": "Which layout or component did you reuse and what did you check on another page?",
+            "kind": "long"
+          }
+        ]
+      },
+      "carry_forward": [
+        {
+          "lesson": "7.1",
+          "from_module": 2,
+          "fields": [
+            "sitemap",
+            "journey"
+          ],
+          "note": "Choose the journey from the pages you planned."
+        },
+        {
+          "lesson": "7.1",
+          "from_module": 6,
+          "fields": [
+            "pending-destinations"
+          ],
+          "note": "These homepage links are waiting for their pages."
+        }
+      ],
+      "lessons": [
+        {
+          "id": "7.1",
+          "order": 1,
+          "title": "Choose the journey",
+          "file": "lessons/lesson-7.1.md",
+          "kind": "practical"
+        },
+        {
+          "id": "7.2",
+          "order": 2,
+          "title": "Build the first supporting page",
+          "file": "lessons/lesson-7.2.md",
+          "kind": "practical"
+        },
+        {
+          "id": "7.3",
+          "order": 3,
+          "title": "Reuse related layouts",
+          "file": "lessons/lesson-7.3.md",
+          "kind": "practical"
+        },
+        {
+          "id": "7.4",
+          "order": 4,
+          "title": "Test from the homepage",
+          "file": "lessons/lesson-7.4.md",
+          "kind": "practical"
+        }
+      ]
+    },
+    {
+      "module": 8,
+      "title": "Build interactive features and handle data",
+      "outcome": "Implement a form and explain what happens to user input throughout its lifecycle.",
+      "image": {
+        "thumb": "images/module-08-thumb.webp",
+        "cover": "images/module-08-cover.webp",
+        "alt": "Hands type at a laptop showing a verification form with six code boxes and a green Submit button.",
+        "credit": "Photo by Sarah Pflug from Burst",
+        "source": "https://www.shopify.com/stock-photos/photos/two-factor-authentication-verification-code",
+        "licence": "Burst Some Rights Reserved"
+      },
+      "record": {
+        "title": "Form and data record",
+        "fields": [
+          {
+            "id": "interaction",
+            "lesson": "8.1",
+            "label": "Interaction definition",
+            "help": "The fields, which entries are required, where the input goes and the success criteria you can observe.",
+            "kind": "long"
+          },
+          {
+            "id": "form-feedback",
+            "lesson": "8.2",
+            "label": "Form and feedback",
+            "help": "The labels, validation, pending state and success confirmation you built, and what happened when you completed the form using only the keyboard.",
+            "kind": "long"
+          },
+          {
+            "id": "draft-data",
+            "lesson": "8.3",
+            "label": "Draft data on the practice website",
+            "help": "What the form keeps before the visitor submits, where it is kept and what happens to it on refresh.",
+            "kind": "long"
+          },
+          {
+            "id": "submitted-data",
+            "lesson": "8.3",
+            "label": "Submitted data on the practice website",
+            "help": "What is stored when the visitor submits, where it is stored and who is permitted to view it.",
+            "kind": "long"
+          },
+          {
+            "id": "record-count",
+            "lesson": "8.4",
+            "label": "How many records resulted from your repeated submission test?",
+            "help": "Count them where the submitted data is stored, and say how many you expected.",
+            "kind": "short"
+          },
+          {
+            "id": "saved-visibility",
+            "lesson": "8.4",
+            "label": "What was saved as a draft and on submission, and how did you verify visibility?",
+            "kind": "long"
+          },
+          {
+            "id": "failure-retry",
+            "lesson": "8.4",
+            "label": "What happened when submission failed and what did you observe after retrying?",
+            "kind": "long"
+          }
+        ]
+      },
+      "carry_forward": [
+        {
+          "lesson": "8.1",
+          "from_module": 7,
+          "fields": [
+            "journey-map",
+            "links-followed"
+          ],
+          "note": "Tie the feature to this journey: it should help the visitor complete it."
+        }
+      ],
+      "lessons": [
+        {
+          "id": "8.1",
+          "order": 1,
+          "title": "Define the interaction",
+          "file": "lessons/lesson-8.1.md",
+          "kind": "practical"
+        },
+        {
+          "id": "8.2",
+          "order": 2,
+          "title": "Build the form and feedback",
+          "file": "lessons/lesson-8.2.md",
+          "kind": "practical"
+        },
+        {
+          "id": "8.3",
+          "order": 3,
+          "title": "Decide what is saved",
+          "file": "lessons/lesson-8.3.md",
+          "kind": "practical"
+        },
+        {
+          "id": "8.4",
+          "order": 4,
+          "title": "Test failure and retry",
+          "file": "lessons/lesson-8.4.md",
+          "kind": "practical"
+        }
+      ]
+    },
+    {
+      "module": 9,
+      "title": "Test the website, diagnose issues and verify fixes",
+      "outcome": "Build a repeatable test from a visitor goal and verify a correction.",
+      "image": {
+        "thumb": "images/module-09-thumb.webp",
+        "cover": "images/module-09-cover.webp",
+        "alt": "A person holds a phone over an open laptop, with both screens in view.",
+        "credit": "Photo by Therese Reyes from Burst",
+        "source": "https://www.shopify.com/stock-photos/photos/person-holds-cell-phone-with-both-hands-over-a-laptop",
+        "licence": "Burst Some Rights Reserved"
+      },
+      "record": {
+        "title": "QA record",
+        "fields": [
+          {
+            "id": "checklist",
+            "lesson": "9.1",
+            "label": "Checklist",
+            "help": "For one successful path and one failure: the starting page, the action and the expected result.",
+            "kind": "long"
+          },
+          {
+            "id": "manual-results",
+            "lesson": "9.2",
+            "label": "Manual review results",
+            "help": "The actual results on desktop, mobile and keyboard: headings, labels, focus, feedback and page titles.",
+            "kind": "long"
+          },
+          {
+            "id": "qa-steps",
+            "lesson": "9.3",
+            "label": "QA record: steps",
+            "help": "The conditions, and the exact steps that reproduce the issue.",
+            "kind": "long"
+          },
+          {
+            "id": "qa-expected",
+            "lesson": "9.3",
+            "label": "QA record: expected result",
+            "kind": "long"
+          },
+          {
+            "id": "qa-actual",
+            "lesson": "9.3",
+            "label": "QA record: actual result",
+            "help": "What you observed before the fix.",
+            "kind": "long"
+          },
+          {
+            "id": "qa-outcome",
+            "lesson": "9.3",
+            "label": "QA record: outcome",
+            "help": "What you observed when you reran the same steps after the fix.",
+            "kind": "long"
+          },
+          {
+            "id": "issue-before-after",
+            "lesson": "9.4",
+            "label": "Which issue did you investigate and what did you observe before and after the fix?",
+            "kind": "long"
+          },
+          {
+            "id": "automated-and-manual",
+            "lesson": "9.4",
+            "label": "Which check did you automate and what did you inspect yourself?",
+            "kind": "long"
+          }
+        ]
+      },
+      "carry_forward": [
+        {
+          "lesson": "9.1",
+          "from_module": 8,
+          "fields": [
+            "interaction",
+            "failure-retry"
+          ],
+          "note": "Build the checklist from the visitor goal and success criteria you defined for the form."
+        }
+      ],
+      "lessons": [
+        {
+          "id": "9.1",
+          "order": 1,
+          "title": "Design a checklist",
+          "file": "lessons/lesson-9.1.md",
+          "kind": "practical"
+        },
+        {
+          "id": "9.2",
+          "order": 2,
+          "title": "Review manually",
+          "file": "lessons/lesson-9.2.md",
+          "kind": "practical"
+        },
+        {
+          "id": "9.3",
+          "order": 3,
+          "title": "Reproduce and fix an issue",
+          "file": "lessons/lesson-9.3.md",
+          "kind": "practical"
+        },
+        {
+          "id": "9.4",
+          "order": 4,
+          "title": "Repeat a check with Playwright",
+          "file": "lessons/lesson-9.4.md",
+          "kind": "practical"
+        }
+      ]
+    },
+    {
+      "module": 10,
+      "title": "Prepare for staging and handover",
+      "outcome": "Deliver a verified practice staging version another person can review.",
+      "image": {
+        "thumb": "images/module-10-thumb.webp",
+        "cover": "images/module-10-cover.webp",
+        "alt": "A person types on a laptop at a meeting table, with an open notebook and printed charts beside it and colleagues around.",
+        "credit": "Photo by Matthew Henry from Burst",
+        "source": "https://www.shopify.com/stock-photos/photos/taking-notes-and-working-on-laptop",
+        "licence": "Burst Some Rights Reserved"
+      },
+      "record": {
+        "title": "Staging handover note",
+        "fields": [
+          {
+            "id": "version",
+            "lesson": "10.1",
+            "label": "Version to stage",
+            "help": "The Git checkpoint, open issues, the names of the configuration settings and the intended target. Write setting names only: keep secret values out of prompts and notes.",
+            "kind": "long"
+          },
+          {
+            "id": "build-check",
+            "lesson": "10.2",
+            "label": "Production build check",
+            "help": "The documented build command you ran, whether the preview is supported, and what you saw for assets, loading and layout shifts on the homepage and a supporting page.",
+            "kind": "long"
+          },
+          {
+            "id": "staging-url",
+            "lesson": "10.3",
+            "label": "Practice staging URL",
+            "help": "The address of the practice staging version you deployed with the authorised workflow.",
+            "kind": "short"
+          },
+          {
+            "id": "staging-verification",
+            "lesson": "10.3",
+            "label": "Staging verification",
+            "help": "How you confirmed the version, the critical journey you repeated with test data, and what you saw for direct access and mobile.",
+            "kind": "long"
+          },
+          {
+            "id": "handover-note",
+            "lesson": "10.4",
+            "label": "Handover note",
+            "help": "Staging URL, version, setup, reviewer route, verified behaviour and known issues.",
+            "kind": "long"
+          },
+          {
+            "id": "version-verified",
+            "lesson": "10.4",
+            "label": "Which version did you deploy and what did you verify at the staging URL?",
+            "kind": "long"
+          },
+          {
+            "id": "reviewer-first",
+            "lesson": "10.4",
+            "label": "What should a reviewer test first and what limitation should they know about?",
+            "kind": "long"
+          }
+        ]
+      },
+      "carry_forward": [
+        {
+          "lesson": "10.1",
+          "from_module": 9,
+          "fields": [
+            "issue-before-after",
+            "qa-outcome"
+          ],
+          "note": "Check that the version you stage contains this fix, and list any issue that is still open."
+        },
+        {
+          "lesson": "10.3",
+          "from_module": 7,
+          "fields": [
+            "links-followed"
+          ],
+          "note": "This is the critical journey to repeat on practice staging."
+        }
+      ],
+      "lessons": [
+        {
+          "id": "10.1",
+          "order": 1,
+          "title": "Identify the version",
+          "file": "lessons/lesson-10.1.md",
+          "kind": "practical"
+        },
+        {
+          "id": "10.2",
+          "order": 2,
+          "title": "Check the production build",
+          "file": "lessons/lesson-10.2.md",
+          "kind": "practical"
+        },
+        {
+          "id": "10.3",
+          "order": 3,
+          "title": "Verify staging",
+          "file": "lessons/lesson-10.3.md",
+          "kind": "practical"
+        },
+        {
+          "id": "10.4",
+          "order": 4,
+          "title": "Rehearse handover",
+          "file": "lessons/lesson-10.4.md",
+          "kind": "practical"
+        }
+      ]
+    },
+    {
+      "module": 11,
+      "title": "Complete an independent change request",
+      "outcome": "Take a fresh request from brief to verified staging change and respond to feedback independently.",
+      "image": {
+        "thumb": "images/module-11-thumb.webp",
+        "cover": "images/module-11-cover.webp",
+        "alt": "A man works alone at a laptop showing a web page, seen over his shoulder in a bright room.",
+        "credit": "Photo by Thom Bradley from Burst",
+        "source": "https://www.shopify.com/stock-photos/photos/over-shoulder-man-typing-on-laptop",
+        "licence": "Burst Some Rights Reserved"
+      },
+      "record": {
+        "title": "Change request record",
+        "fields": [
+          {
+            "id": "request-interpretation",
+            "lesson": "11.1",
+            "label": "Request interpretation",
+            "help": "The starting behaviour you reproduced, the visitor problem, your observable acceptance criteria and any unresolved decisions.",
+            "kind": "long"
+          },
+          {
+            "id": "prompt-and-plan",
+            "lesson": "11.2",
+            "label": "Prompt and plan",
+            "help": "The Claude Code prompt you wrote, what you corrected in its plan and what you implemented.",
+            "kind": "long"
+          },
+          {
+            "id": "delivery-verification",
+            "lesson": "11.3",
+            "label": "Delivery verification",
+            "help": "The original issue and the related behaviour you tested on each affected layout, the checkpoint, and the version you verified on practice staging.",
+            "kind": "long"
+          },
+          {
+            "id": "final-handover",
+            "lesson": "11.4",
+            "label": "Final handover",
+            "help": "URL, version, change, checks and limitations. Update it after you recheck the follow-up request.",
+            "kind": "long"
+          },
+          {
+            "id": "acceptance-criteria",
+            "lesson": "11.4",
+            "label": "What were your acceptance criteria and what staging observations showed each was met?",
+            "kind": "long"
+          },
+          {
+            "id": "follow-up-response",
+            "lesson": "11.4",
+            "label": "What did the follow-up cause you to inspect, change or retest?",
+            "kind": "long"
+          }
+        ]
+      },
+      "carry_forward": [
+        {
+          "lesson": "11.1",
+          "from_module": 10,
+          "fields": [
+            "staging-url",
+            "version-verified",
+            "handover-note"
+          ],
+          "note": "This is the practice staging version your change starts from."
+        }
+      ],
+      "lessons": [
+        {
+          "id": "11.1",
+          "order": 1,
+          "title": "Interpret the request",
+          "file": "lessons/lesson-11.1.md",
+          "kind": "practical"
+        },
+        {
+          "id": "11.2",
+          "order": 2,
+          "title": "Plan and implement",
+          "file": "lessons/lesson-11.2.md",
+          "kind": "practical"
+        },
+        {
+          "id": "11.3",
+          "order": 3,
+          "title": "Verify delivery",
+          "file": "lessons/lesson-11.3.md",
+          "kind": "practical"
+        },
+        {
+          "id": "11.4",
+          "order": 4,
+          "title": "Hand over and respond",
+          "file": "lessons/lesson-11.4.md",
+          "kind": "practical"
+        }
+      ]
+    }
+  ]
+}

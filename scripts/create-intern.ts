@@ -5,6 +5,13 @@
  *
  *   DATABASE_URL=… npm run create-intern -- --email ada@example.com --name "Ada Lovelace"
  *   DATABASE_URL=… npm run create-intern -- --email ada@example.com --reset-password
+ *
+ * With --admin the account is an admin: it can read every intern's progress and submitted
+ * answers (never their drafts). --admin on an existing account makes it an admin;
+ * --remove-admin takes that away. Neither changes the password.
+ *
+ *   DATABASE_URL=… npm run create-intern -- --email sam@example.com --name "Sam Supervisor" --admin
+ *   DATABASE_URL=… npm run create-intern -- --email sam@example.com --remove-admin
  */
 import { randomBytes } from "node:crypto";
 import { parseArgs } from "node:util";
@@ -18,11 +25,13 @@ const { values } = parseArgs({
     "reset-password": { type: "boolean", default: false },
     "password-stdin": { type: "boolean", default: false },
     generate: { type: "boolean", default: false },
+    admin: { type: "boolean", default: false },
+    "remove-admin": { type: "boolean", default: false },
   },
 });
 
 function usage(msg: string): never {
-  console.error(`${msg}\nUsage: npm run create-intern -- --email <email> --name "<name>" [--generate | --password-stdin]\n       npm run create-intern -- --email <email> --reset-password [--generate | --password-stdin]`);
+  console.error(`${msg}\nUsage: npm run create-intern -- --email <email> --name "<name>" [--admin] [--generate | --password-stdin]\n       npm run create-intern -- --email <email> --reset-password [--generate | --password-stdin]\n       npm run create-intern -- --email <email> --admin | --remove-admin`);
   process.exit(1);
 }
 
@@ -60,6 +69,19 @@ async function main() {
   try {
     const ctx = await auth.$context;
     const existing = await ctx.internalAdapter.findUserByEmail(email, { includeAccounts: true });
+
+    // Changing the role of an existing account needs no password.
+    if (existing && !values["reset-password"] && (values.admin || values["remove-admin"])) {
+      if (values["remove-admin"]) {
+        await pool.query("delete from genie_admins where user_id = $1", [existing.user.id]);
+        console.log(`${email} is no longer an admin.`);
+      } else {
+        await pool.query("insert into genie_admins (user_id) values ($1) on conflict (user_id) do nothing", [existing.user.id]);
+        console.log(`${email} is now an admin: they can read every intern's progress and submitted answers.`);
+      }
+      return;
+    }
+    if (values["remove-admin"]) usage(`No account for ${email}.`);
     const { password, generated } = await readPassword();
     if (password.length < 10 || password.length > 128) usage("The password must be 10 to 128 characters.");
     const hash = await ctx.password.hash(password);
@@ -75,7 +97,8 @@ async function main() {
       if (existing) usage(`An account for ${email} already exists. Use --reset-password to change its password.`);
       const user = await ctx.internalAdapter.createUser({ email, name, emailVerified: true }, { method: "admin" });
       await ctx.internalAdapter.linkAccount({ userId: user.id, providerId: "credential", accountId: user.id, password: hash });
-      console.log(`Created an account for ${name} <${email}>.`);
+      if (values.admin) await pool.query("insert into genie_admins (user_id) values ($1) on conflict (user_id) do nothing", [user.id]);
+      console.log(`Created ${values.admin ? "an admin account" : "an account"} for ${name} <${email}>.`);
     }
     if (generated) console.log(`Temporary password (shown once, send it privately): ${password}`);
   } finally {

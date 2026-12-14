@@ -33,6 +33,7 @@ function refresh(lessonId: string) {
   revalidatePath(`/lesson/${slug}`, "layout");
   revalidatePath(`/work/${slug}`);
   revalidatePath("/work");
+  revalidatePath("/work/v1");
 }
 
 // ---------- Files ----------

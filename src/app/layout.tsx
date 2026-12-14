@@ -1,16 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Bricolage_Grotesque, Manrope } from "next/font/google";
+import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import { platform } from "@/lib/content/curriculum";
 import { SkipLink } from "@/components/SkipLink";
 import { getIdentity } from "@/lib/identity";
 import "@/styles/generated/tokens.css";
 import "@/styles/generated/ds.css";
+import "@/styles/theme.css";
 import "@/styles/app.css";
 
-// The design system's two faces, self-hosted at build time. The token stacks read them
-// from --font-face-heading and --font-face-body, then fall back as tokens.json lists.
-const heading = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz"], variable: "--font-face-heading", display: "swap" });
+// The two faces, self-hosted at build time. The token stacks read them from
+// --font-face-heading and --font-face-body. The body face is the design system's; the
+// heading face is the theme's (src/styles/theme.css, decision 12).
+const heading = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-face-heading", display: "swap" });
 const body = Manrope({ subsets: ["latin"], variable: "--font-face-body", display: "swap" });
 
 export const metadata: Metadata = {

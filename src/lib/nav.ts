@@ -1,13 +1,18 @@
-/** The four main destinations, in the fixed order the design system and IA plan require. */
+/** The main destinations of the Version 2 course, in a fixed order. */
 export const mainNav = [
   { label: "Home", href: "/home", section: "/home" },
-  { label: "Syllabus", href: "/syllabus", section: "/syllabus" },
+  { label: "Modules", href: "/modules", section: "/modules" },
   { label: "My work", href: "/work", section: "/work" },
-  { label: "Toolkit", href: "/toolkit/prompts", section: "/toolkit" },
 ] as const;
 
-/** Day pages belong to the Syllabus, so the Syllabus item stays marked while on one. */
-const sectionAliases: Record<string, string> = { "/day": "/syllabus" };
+/** A fifth destination, shown only to a signed-in admin. */
+export const adminNav = { label: "Interns", href: "/admin", section: "/admin" } as const;
+
+/**
+ * Version 1 pages (the 10-day syllabus, its days and its Toolkit) are an archive reached
+ * from My work, so My work stays marked while on one.
+ */
+const sectionAliases: Record<string, string> = { "/syllabus": "/work", "/day": "/work", "/toolkit": "/work" };
 
 /**
  * How a main item relates to the current path: "page" when it is the page itself,

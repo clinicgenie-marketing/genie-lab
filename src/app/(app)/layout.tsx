@@ -8,10 +8,10 @@ import { TopBar } from "@/components/TopBar";
 
 export default async function MainLayout({ children }: { children: ReactNode }) {
   await requireIntern();
-  const [{ name, initials }, help] = await Promise.all([getIdentity(), getHelpData()]);
+  const [{ intern, name, initials }, help] = await Promise.all([getIdentity(), getHelpData()]);
   return (
     <HelpProvider data={help}>
-      <AppFrame bar={<TopBar brand={platform.name} name={name} initials={initials} />}>{children}</AppFrame>
+      <AppFrame layout="sidebar" bar={<TopBar brand={platform.name} name={name} initials={initials} admin={intern?.role === "admin"} />}>{children}</AppFrame>
     </HelpProvider>
   );
 }

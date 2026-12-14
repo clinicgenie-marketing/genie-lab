@@ -1,6 +1,6 @@
 import { UserRound } from "lucide-react";
 
-/** Learner identity: initials on `lavender`, or a neutral icon while no name is set. */
+/** Learner identity: initials on `accent-soft`, or a neutral icon while no name is set. */
 export function Avatar({ initials, name }: { initials: string | null; name: string | null }) {
   return (
     <span className="gl-identity">

@@ -12,6 +12,7 @@ src/styles/generated/
 
 # Generated from content/ by scripts/build-content.ts
 src/generated/
+public/v2/
 
 # Local development data (progress, submissions, uploads)
 .data/

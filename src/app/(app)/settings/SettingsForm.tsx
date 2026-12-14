@@ -53,7 +53,7 @@ export function SettingsForm({ initial, canSave }: { initial: Settings; canSave:
             Name <span className="ob-req">(optional)</span>
           </label>
           <p className="ob-help" id="name-help">
-            Shown as your initials in the top bar. Leave it blank to show none.
+            Shown with your initials in the navigation. Leave it blank to show none.
           </p>
           <input id="name" className="ob-input" autoComplete="name" maxLength={80} value={name} aria-describedby="name-help" aria-invalid={status?.field === "name" || undefined} onChange={(e) => setName(e.target.value)} />
         </div>

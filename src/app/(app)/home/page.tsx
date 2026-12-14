@@ -1,214 +1,259 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { getLesson } from "@/lib/content/curriculum";
+import { ArrowRight, BookOpen, FolderCheck, GraduationCap, Layers, LifeBuoy, ListChecks, UserRound } from "lucide-react";
 import { getIdentity } from "@/lib/identity";
-import { lessonsBehind, nextUp } from "@/lib/home";
-import { type LessonProgress } from "@/lib/platform/progress";
-import { emptyWork } from "@/lib/platform/work";
-import { getProgrammeView } from "@/lib/programme";
-import { formatMinutes } from "@/lib/schedule";
-import { decisionsFor, latestSubmission, reviewState } from "@/lib/work-rules";
+import { course, lessonHref } from "@/lib/v2/curriculum";
+import { getMyCourse } from "@/lib/v2/course";
 import { PageHeader } from "@/components/PageHeader";
-import { DayChip, ProgressBadge, ReviewTag } from "@/components/StatusBadges";
-import { dateTime } from "@/components/work/EvidenceView";
-import { progressStore, workStore } from "@/lib/platform/stores";
+import { ModuleChip, ProgressBadge } from "@/components/StatusBadges";
 
 export const metadata = { title: "Home" };
 
+const iconProps = { size: 20, "aria-hidden": true, focusable: false } as const;
+
+/** Decoration on the Continue learning card: four-point sparkles. Hidden from assistive technology. */
+function Sparkles() {
+  const star = (cx: number, cy: number, r: number) => `M${cx},${cy - r} Q${cx},${cy} ${cx + r},${cy} Q${cx},${cy} ${cx},${cy + r} Q${cx},${cy} ${cx - r},${cy} Q${cx},${cy} ${cx},${cy - r} Z`;
+  return (
+    <svg className="gl-today__deco" viewBox="0 0 400 240" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" focusable="false">
+      <path d={star(330, 20, 140)} fill="currentColor" opacity="0.28" />
+      <path d={star(120, 235, 120)} fill="currentColor" opacity="0.22" />
+      <path d={star(395, 240, 100)} fill="currentColor" opacity="0.2" />
+      <path d={star(235, 122, 58)} fill="currentColor" opacity="0.95" />
+    </svg>
+  );
+}
+
+/** The ring's arc: `fraction` of a circle of radius 56, starting at the top. */
+const RING_R = 56;
+const RING_C = 2 * Math.PI * RING_R;
+
 export default async function HomePage() {
   await connection();
-  const [view, { intern }] = await Promise.all([getProgrammeView(), getIdentity()]);
-  const progress = intern ? await progressStore.list(intern.id) : new Map<string, LessonProgress>();
-  const work = intern ? await workStore.get(intern.id) : emptyWork();
-  const up = nextUp(view, progress);
-  const behind = lessonsBehind(view);
-  const today = view.currentDay ? view.days.find((d) => d.n === view.currentDay)! : null;
-  const allLessons = view.days.flatMap((d) => d.lessons);
-  const reviewLessons = allLessons.filter((l) => l.reviewPoint);
+  const [{ records, view, next }, { initials }] = await Promise.all([getMyCourse(), getIdentity()]);
+  const current = view.modules.find((m) => m.n === view.current) ?? null;
+  const last = course.modules[course.modules.length - 1]!;
+  const handover = last.fields.find((f) => f.id === "final-handover");
 
-  // Needs your attention: changes requested, newest decision first.
-  const attention = reviewLessons
-    .filter((l) => reviewState(work, l.id) === "changes_requested")
-    .map((l) => ({ lesson: l, decision: decisionsFor(work, l.id)[0]! }))
-    .sort((a, b) => b.decision.recordedAt.localeCompare(a.decision.recordedAt));
-  // Waiting on your supervisor: submitted at a review point, no decision recorded for the latest version.
-  const waiting = reviewLessons.filter((l) => reviewState(work, l.id) === "awaiting_review").map((l) => ({ lesson: l, submitted: latestSubmission(work, l.id)! }));
-
-  const firstLockedOpens = view.days.find((d) => d.access === "locked")?.opensLabel ?? null;
-  const nextSectionTitle = up.kind === "lesson" && up.section ? getLesson(up.lesson.id)?.sections.find((s) => s.number === up.section)?.title : undefined;
-  const totalSections = up.kind === "lesson" ? getLesson(up.lesson.id)?.sections.length : undefined;
+  // Every number comes from the course view.
+  const fraction = view.lessonCount ? view.lessonsComplete / view.lessonCount : 0;
+  const percent = Math.round(fraction * 100);
+  const draft = next.kind === "lesson" ? records.find((r) => r.module === next.module.n)?.draft : null;
 
   return (
-    <>
-      <PageHeader title="Home" lead={today ? `Day ${today.n} of ${view.days.length}: ${today.title}` : "Your programme has not started yet."} />
+    <div className="gl-home">
+      <div className="gl-home__main">
+        <PageHeader title="Home" lead={current ? `Module ${current.n} of ${view.moduleCount}: ${current.title}` : "You have completed the course."} />
 
-      {attention.length ? (
-        <section className="gl-section" aria-labelledby="attention">
-          <h2 id="attention" className="ob-h t-section-heading">
-            Needs your attention
+        <section className="ob-card ob-card--featured gl-today" aria-labelledby="today-title">
+          <Sparkles />
+          {next.kind === "lesson" ? (
+            <>
+              <p className="ob-p gl-today__meta gl-inline-status">
+                <span className="gl-today__eyebrow">
+                  Module {next.module.n} · Lesson {next.lesson.id}
+                </span>
+                <ProgressBadge status={next.lesson.status} />
+              </p>
+              <h2 id="today-title" className="ob-h t-page-heading">
+                {next.lesson.title}
+              </h2>
+              <p className="ob-p gl-today__text">
+                {!next.lesson.available
+                  ? "This lesson is not published yet. Everything you have completed stays open to read."
+                  : next.reason === "read"
+                  ? "A demonstration to read. Mark it as read when you reach the end."
+                  : next.reason === "submit"
+                    ? `Your ${next.module.recordTitle.toLowerCase()} is filled in. Review it, then submit your answers to open ${next.module.n < view.moduleCount ? `Module ${next.module.n + 1}` : "the end of the course"}.`
+                    : draft
+                      ? `Your ${next.module.recordTitle.toLowerCase()} is saved as a draft. Carry on from this lesson.`
+                      : "Follow the practical steps, then add to your record. It saves as you type."}
+              </p>
+              <div className="ob-card__actions">
+                <Link className="ob-btn ob-btn--primary ob-btn--large" href={lessonHref(next.lesson)}>
+                  {next.action === "continue" ? "Continue learning" : "Start learning"}
+                  <span className="gl-today__arrow" aria-hidden="true">
+                    <ArrowRight size={18} focusable="false" />
+                  </span>
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <h2 id="today-title" className="ob-h t-page-heading">
+                Course complete
+              </h2>
+              <p className="ob-p gl-today__text">
+                You have submitted all {view.moduleCount} modules. Every lesson, your submitted answers and your final handover stay open to read.
+              </p>
+              <div className="ob-card__actions">
+                <Link className="ob-btn ob-btn--primary ob-btn--large" href={`/modules/${last.n}/record${handover ? `#answer-${handover.id}` : ""}`}>
+                  Open your final handover
+                </Link>
+                <Link className="ob-btn ob-btn--secondary ob-btn--large" href="/work">
+                  View your submitted answers
+                </Link>
+              </div>
+            </>
+          )}
+        </section>
+
+        <ul className="gl-stats" aria-label="Your course in numbers">
+          <li className="gl-statchip">
+            <span className="gl-statchip__icon gl-tint--lavender" aria-hidden="true">
+              <GraduationCap {...iconProps} />
+            </span>
+            <span className="gl-statchip__text">
+              <span className="gl-statchip__figure">
+                {view.lessonsComplete} of {view.lessonCount}
+              </span>
+              <span className="gl-statchip__label">Lessons complete</span>
+            </span>
+          </li>
+          <li className="gl-statchip">
+            <span className="gl-statchip__icon gl-tint--butter" aria-hidden="true">
+              <Layers {...iconProps} />
+            </span>
+            <span className="gl-statchip__text">
+              <span className="gl-statchip__figure">
+                {view.modulesComplete} of {view.moduleCount}
+              </span>
+              <span className="gl-statchip__label">Modules complete</span>
+            </span>
+          </li>
+          {current ? (
+            <li className="gl-statchip">
+              <span className="gl-statchip__icon gl-tint--cyan" aria-hidden="true">
+                <ListChecks {...iconProps} />
+              </span>
+              <span className="gl-statchip__text">
+                <span className="gl-statchip__figure">
+                  {current.completeCount} of {current.lessons.length}
+                </span>
+                <span className="gl-statchip__label">Lessons in Module {current.n}</span>
+              </span>
+            </li>
+          ) : null}
+        </ul>
+
+        <section className="gl-section" aria-labelledby="modules">
+          <h2 id="modules" className="ob-h t-section-heading">
+            Your {view.moduleCount} modules
           </h2>
-          <ul className="gl-cardlist">
-            {attention.map(({ lesson, decision }) => (
-              <li key={lesson.id} className="ob-card ob-card--butter gl-attention">
-                <p className="ob-p gl-inline-status">
-                  <ReviewTag decision="changes_requested" />
-                  <span className="t-label-meta">Recorded {dateTime(decision.recordedAt)}</span>
-                </p>
-                <h3 className="ob-h t-card-title">
-                  Lesson {lesson.id}: {lesson.title}
-                </h3>
-                {decision.notes ? <p className="ob-p gl-prewrap gl-attention__notes">{decision.notes}</p> : null}
-                <div className="ob-card__actions">
-                  <Link className="ob-link" href={`/work/${lesson.slug}`} aria-label={`Resubmit Lesson ${lesson.id}`}>
-                    Resubmit
+          <p className="ob-p ob-secondary">Work at your own pace. Each module opens as soon as you submit your answers for the one before it.</p>
+          <ol className="gl-dayrow">
+            {view.modules.map((m) => {
+              const isCurrent = m.n === view.current;
+              return (
+                <li key={m.n}>
+                  <Link className={`gl-daytile${isCurrent ? " gl-daytile--current" : ""}`} href={`/modules/${m.n}`} aria-current={isCurrent ? "step" : undefined}>
+                    <span className="gl-daytile__n">Module {m.n}</span>
+                    {isCurrent ? <span className="t-label-meta">Current</span> : null}
+                    <ModuleChip state={m.state} />
+                    <span className="t-label-meta gl-daytile__title">{m.title}</span>
+                    <span className="t-label-meta">
+                      {m.completeCount} of {m.lessons.length} lessons
+                    </span>
                   </Link>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      </div>
+
+      <div className="gl-home__rail">
+        <section className="ob-card gl-railcard" aria-labelledby="progress-title">
+          <h2 id="progress-title" className="ob-h t-card-title">
+            Your progress
+          </h2>
+          <div className="gl-ring">
+            <svg viewBox="0 0 128 128" aria-hidden="true" focusable="false">
+              <circle className="gl-ring__track" cx="64" cy="64" r={RING_R} />
+              {fraction > 0 ? <circle className="gl-ring__arc" cx="64" cy="64" r={RING_R} strokeDasharray={`${fraction * RING_C} ${RING_C}`} transform="rotate(-90 64 64)" /> : null}
+            </svg>
+            <span className="gl-ring__who" aria-hidden="true">
+              {initials ?? <UserRound size={32} focusable="false" />}
+            </span>
+            <span className="gl-ring__percent" aria-hidden="true">
+              {percent}%
+            </span>
+          </div>
+          <p className="ob-p gl-railcard__lead">
+            {view.lessonsComplete} of {view.lessonCount} lessons complete
+          </p>
+          <p className="ob-p ob-meta gl-railcard__sub">{percent}% of the course. Submit a module&apos;s answers to move the ring.</p>
+
+          <figure className="gl-chart">
+            <figcaption className="t-label-meta">Lessons complete by module</figcaption>
+            <ol className="gl-chart__bars">
+              {view.modules.map((m) => {
+                const isCurrent = m.n === view.current;
+                const share = m.lessons.length ? m.completeCount / m.lessons.length : 0;
+                return (
+                  <li key={m.n} className={isCurrent ? "gl-chart__col gl-chart__col--current" : "gl-chart__col"}>
+                    <span className="gl-chart__track" aria-hidden="true">
+                      <span className="gl-chart__fill" style={{ height: `${share * 100}%` }} />
+                    </span>
+                    <span className="gl-chart__x" aria-hidden="true">
+                      {m.n}
+                    </span>
+                    <span className="sr-only">
+                      Module {m.n}
+                      {isCurrent ? " (current)" : ""}: {m.completeCount} of {m.lessons.length} lessons complete
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="ob-p ob-meta">One bar for each module. A full bar means every lesson in that module is complete.</p>
+          </figure>
+        </section>
+
+        <section className="ob-card gl-railcard" aria-labelledby="shortcuts">
+          <h2 id="shortcuts" className="ob-h t-card-title">
+            Shortcuts
+          </h2>
+          <ul className="gl-shortcuts">
+            <li className="gl-shortcut">
+              <span className="gl-statchip__icon gl-tint--lavender" aria-hidden="true">
+                <BookOpen {...iconProps} />
+              </span>
+              <div className="gl-shortcut__main">
+                <p className="ob-tk__kind ob-p">Modules</p>
+                <p className="ob-p ob-meta">All {view.moduleCount} modules and {view.lessonCount} lessons, in order.</p>
+                <Link className="ob-link" href="/modules">
+                  View modules
+                </Link>
+              </div>
+            </li>
+            <li className="gl-shortcut">
+              <span className="gl-statchip__icon gl-tint--butter" aria-hidden="true">
+                <FolderCheck {...iconProps} />
+              </span>
+              <div className="gl-shortcut__main">
+                <p className="ob-tk__kind ob-p">My work</p>
+                <p className="ob-p ob-meta">Your record for each module, draft or submitted.</p>
+                <Link className="ob-link" href="/work">
+                  View my work
+                </Link>
+              </div>
+            </li>
+            <li className="gl-shortcut">
+              <span className="gl-statchip__icon gl-tint--cyan" aria-hidden="true">
+                <LifeBuoy {...iconProps} />
+              </span>
+              <div className="gl-shortcut__main">
+                <p className="ob-tk__kind ob-p">Help</p>
+                <p className="ob-p ob-meta">How saving works, and how to reach your supervisor.</p>
+                <Link className="ob-link" href="/help">
+                  Open Help
+                </Link>
+              </div>
+            </li>
           </ul>
         </section>
-      ) : null}
-
-      <section className="ob-card ob-card--featured gl-today" aria-labelledby="today-title">
-        {up.kind === "lesson" ? (
-          <>
-            <p className="ob-p gl-today__meta gl-inline-status">
-              <span>
-                Day {up.lesson.day} · Lesson {up.lesson.id}
-              </span>
-              <ProgressBadge status={up.lesson.status} />
-            </p>
-            <h2 id="today-title" className="ob-h t-page-heading">
-              {up.lesson.title}
-            </h2>
-            <p className="ob-p gl-today__text">
-              {up.action === "continue" && up.section && nextSectionTitle
-                ? `You stopped at section ${up.section} of ${totalSections}: ${nextSectionTitle}.`
-                : `${formatMinutes(up.lesson.estimatedMinutes)}. Start with section 1.`}
-            </p>
-            {behind ? (
-              <p className="ob-p gl-today__text">
-                {behind} {behind === 1 ? "lesson" : "lessons"} behind. Earlier days stay open, so you can catch up; nothing is blocked.
-              </p>
-            ) : null}
-            <div className="ob-card__actions">
-              <Link className="ob-btn ob-btn--primary ob-btn--large" href={`/lesson/${up.lesson.slug}${up.section ? `#section-${up.section}` : ""}`}>
-                {up.action === "continue" ? "Continue lesson" : `Start Lesson ${up.lesson.id}`}
-              </Link>
-            </div>
-          </>
-        ) : up.kind === "all_done" ? (
-          <>
-            <h2 id="today-title" className="ob-h t-card-title">
-              Every open lesson is complete
-            </h2>
-            <p className="ob-p gl-today__text">{firstLockedOpens ? `The next day ${firstLockedOpens.charAt(0).toLowerCase()}${firstLockedOpens.slice(1)}.` : "You have completed the programme's open lessons."}</p>
-            <div className="ob-card__actions">
-              <Link className="ob-btn ob-btn--primary" href="/work">
-                View my work
-              </Link>
-            </div>
-          </>
-        ) : (
-          <>
-            <h2 id="today-title" className="ob-h t-card-title">
-              Your first day has not opened yet
-            </h2>
-            <p className="ob-p gl-today__text">{firstLockedOpens ? `Day 1 ${firstLockedOpens.charAt(0).toLowerCase()}${firstLockedOpens.slice(1)}.` : "Day 1 opens once your cohort's start date is confirmed."} Meanwhile, the welcome tour explains how lessons work.</p>
-            <div className="ob-card__actions">
-              <Link className="ob-btn ob-btn--primary" href="/welcome">
-                Open the welcome tour
-              </Link>
-            </div>
-          </>
-        )}
-      </section>
-
-      <section className="gl-section" aria-labelledby="days">
-        <h2 id="days" className="ob-h t-section-heading">
-          Your {view.days.length} days
-        </h2>
-        <ol className="gl-dayrow">
-          {view.days.map((d) => {
-            const points = d.lessons.filter((l) => l.reviewPoint);
-            const current = d.n === view.currentDay;
-            return (
-              <li key={d.n}>
-                <Link className={`gl-daytile${current ? " gl-daytile--current" : ""}`} href={`/day/${d.n}`} aria-current={current ? "date" : undefined}>
-                  <span className="gl-daytile__n">Day {d.n}</span>
-                  {current ? <span className="t-label-meta">Today</span> : null}
-                  <DayChip access={d.access} />
-                  {points.map((l) => (
-                    <span key={l.id} className="gl-daytile__review">
-                      <span className="t-label-meta">Review {l.id}</span>
-                      <ReviewTag decision={l.review ?? "not_submitted"} />
-                    </span>
-                  ))}
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
-      <section className="gl-section" aria-labelledby="waiting">
-        <h2 id="waiting" className="ob-h t-section-heading">
-          Waiting on your supervisor
-        </h2>
-        {waiting.length ? (
-          <>
-            <p className="ob-p ob-secondary">Meanwhile, carry on with your next lesson. Days open on the calendar, and nothing waits for a review. Record each decision in My work when you hear it.</p>
-            <ul className="ob-list gl-sublist">
-              {waiting.map(({ lesson, submitted }) => (
-                <li key={lesson.id} className="ob-sub gl-sub">
-                  <div className="gl-sub__main">
-                    <p className="ob-meta ob-p">Lesson {lesson.id}</p>
-                    <p className="ob-p gl-sub__title">{lesson.title}</p>
-                    <p className="ob-meta ob-p">Version {submitted.version} submitted {dateTime(submitted.submittedAt)}</p>
-                  </div>
-                  <div className="ob-sub__actions">
-                    <ReviewTag decision="awaiting_review" />
-                    <Link className="ob-link" href={`/work/${lesson.slug}`} aria-label={`View submission: Lesson ${lesson.id}`}>
-                      View submission
-                    </Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="ob-p">Nothing is waiting on your supervisor.</p>
-        )}
-      </section>
-
-      <section className="gl-section" aria-labelledby="shortcuts">
-        <h2 id="shortcuts" className="ob-h t-section-heading">
-          Shortcuts
-        </h2>
-        <ul className="ob-grid gl-shortcuts">
-          <li className="ob-card ob-card--lavender">
-            <p className="ob-tk__kind ob-p">Prompt library</p>
-            <p className="ob-p">Every Claude prompt in the course, with Copy.</p>
-            <Link className="ob-link" href="/toolkit/prompts">
-              View prompts
-            </Link>
-          </li>
-          <li className="ob-card ob-card--outlined">
-            <p className="ob-tk__kind ob-p">Glossary</p>
-            <p className="ob-p">Terms the lessons define.</p>
-            <Link className="ob-link" href="/toolkit/glossary">
-              Open the glossary
-            </Link>
-          </li>
-          <li className="ob-card ob-card--outlined">
-            <p className="ob-tk__kind ob-p">Command sheet</p>
-            <p className="ob-p">Every terminal command in the course.</p>
-            <Link className="ob-link" href="/toolkit/commands">
-              View commands
-            </Link>
-          </li>
-        </ul>
-      </section>
-    </>
+      </div>
+    </div>
   );
 }
